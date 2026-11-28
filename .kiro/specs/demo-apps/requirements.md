@@ -12,6 +12,7 @@ Spec for the two applications and the coordinator that show the Bones kernel wor
 | D4 | On `/control`, **Exorcise** C. The epoch increases, the frontier moves, and payload bytes reclaimed jump. Tombstones (structure) stay, and the label says so. |
 | D5 | Tab C resumes and tries to edit. Its edits beyond the cutoff are rejected, and the panel says so. |
 | D6 | C presses **Rejoin**: a new replica ID, a snapshot restore, and the same list as the others. |
+| D6w | The Whiteboard in two windows: strokes drawn in one appear in the other; **Scribble** buries about 100 large strokes, and stall then exorcise reclaims their points the same way (R8). |
 | D7 | Closing line: the numbers from the benchmark table. |
 
 ## Glossary
@@ -66,6 +67,15 @@ Status: **done** for the Checklist (`apps/cursed-checklist`, 124 tests, checked 
 1. `apps/graveyard-whiteboard` SHALL be a separate app folder (hackathon rule) with strokes stored as sequence elements whose payload is an array of points, so payloads are large.
 2. IT SHALL support live drawing in two windows and undo by burying a stroke.
 3. IT SHALL show the same panel and `/control` page, and use its own channel name (`bones-whiteboard`).
+4. A stroke SHALL be ONE operation, created when the pointer is released (not one per point). Other windows SHALL see a stroke when it is finished, not while it is drawn.
+5. A stroke's payload SHALL be `{ color, width, points }`: `color` a `#rrggbb` string, `width` an integer from 1 to 24, `points` 1 to 400 pairs of finite numbers in logical units from 0 to 1000 (so a stroke looks the same in a window of any size). A single click SHALL make a dot.
+6. A received value that is not a valid stroke SHALL still be APPLIED (dropping an operation leaves a gap in its author's sequence and stalls every later operation from that author) and SHALL NOT be drawn.
+7. Newer strokes SHALL be drawn on top of older ones: the sequence order is the drawing order.
+8. **Undo** SHALL bury (delete) the newest visible stroke that THIS tab drew. It is not a history undo: a buried stroke goes to the Graveyard and is never restored.
+9. **Scribble** SHALL add about 100 strokes of about 150 points through the same path as drawing, in small batches so the page stays responsive, then offer **Bury all**. This is the Whiteboard's version of Stress (D2) and SHALL move the panel's numbers the same way.
+10. Stall, Exorcise, the refused-edit notice and Rejoin (R3, R5, R6, R7) SHALL work in the Whiteboard as in the Checklist, with its own rejoin storage key (`bones-whiteboard-rejoin`).
+11. IT SHALL be deployed at `/<repo>/graveyard-whiteboard/` with its control page at `.../control.html`, and built and tested in CI like the Checklist.
+12. Tests (the budget): stroke validation (valid input and each invalid case), point downsampling (the 400-point cap and the dot), and one smoke test for Undo. No more.
 
 ### R9. Deployed and verified (all steps)
 1. BOTH apps SHALL be deployed to public URLs (GitHub Pages through GitHub Actions, each with its own Vite `base`).
@@ -77,4 +87,4 @@ Status: **done** for the Checklist (`apps/cursed-checklist`, 124 tests, checked 
 
 ## Out of scope
 
-More app unit tests beyond one smoke test per feature, persistence (IndexedDB), WebRTC, login, rooms, editing or reordering items, undo, drag and drop, Stage 2 structural GC, a third app, extra data types.
+More app unit tests beyond one smoke test per feature, persistence (IndexedDB), WebRTC, login, rooms, editing or reordering items, history undo and redo (the Whiteboard's Undo only buries a stroke, R8.8), erasing part of a stroke, live in-progress strokes in other windows, shared React components in `shared/` (see the design), drag and drop, Stage 2 structural GC, a third app, extra data types.

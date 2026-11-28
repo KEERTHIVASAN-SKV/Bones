@@ -69,13 +69,24 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Done (2026-11-28): `npm run bench:gc` in `kernel/`. Four runs of one seeded history (no GC, stalled and never evicted, evicted, nobody stalled); it reports estimated payload bytes held in the sequence and in the log, the tombstone count (unchanged, and the script checks it), payloads reclaimed, estimated bytes saved and run time. Nine built-in checks; five deliberate kernel bugs each make it fail. The README contains the script's output, unedited, and its limits. No new tests were added to the suite.
   - Dependencies: DA-2.
 
-- [ ] DA-11. **Extract `shared/`** (R8; S5)
-  - Transport, sync, panel and control page move to `shared/`, imported by alias. Both app folders must still exist.
-  - Dependencies: DA-5, DA-6.
+- [ ] DA-11. **Extract `shared/`** (R8; S5; design "Shared code")
+  - Logic only (no React): `transport`, `protocol`, `sync`, `rejoin`, the panel model, `coordinatorAdapter`, `controlSession`, `test-support`, and the generic parts of `replica` and `rejoinSession`, with their tests, to `shared/src/`, imported by the alias `@bones/app-kit`. Both app folders must still exist.
+  - Parameters instead of constants: channel name, rejoin storage key, value validator.
+  - `shared/package.json`, `tsconfig.json`, `vitest.config.ts`, a `shared` job in `ci.yml`, and the alias in the Checklist's `vite.config.ts`, `vitest.config.ts` and `tsconfig.json`.
+  - Done when: kernel 702, coordinator 116, and shared plus Checklist together 219 tests pass (no test lost, none added); the Checklist builds, and the D1 to D6 browser run passes on its build.
+  - Timebox 2 hours; revert and copy if still red after 30 minutes of fixing (and say so in the README).
+  - Dependencies: DA-5, DA-6, DA-9.
 
-- [ ] DA-12. **Graveyard Whiteboard** (R8; Gate D)
-  - Strokes as sequence elements (arrays of points), live drawing in two windows, undo by burying, the same panel and `/control`. Redeploy both apps.
+- [ ] DA-12. **Graveyard Whiteboard** (R8; Gate D; design "Whiteboard")
+  - `src/model.ts` (`Stroke`, `isStroke`, downsampling), a canvas view with pointer capture, Undo (bury the newest own stroke), Scribble then Bury all, Stall, the copied panel and control page, the Rejoin banner.
+  - Wiring: channel `bones-whiteboard`, key `bones-whiteboard-rejoin`, `BASE_PATH` `/<repo>/graveyard-whiteboard/`, a CI job, build and test steps in `pages.yml`.
+  - Tests: `isStroke` (valid and each invalid case), downsampling (cap and dot), one Undo smoke test.
+  - Done when (Gate D): on the deployed URL, two windows draw live, Scribble moves the panel's numbers, stall then exorcise reclaims, Rejoin works.
   - Dependencies: DA-11.
+
+- [ ] DA-10b. **Second benchmark scenario** (D7; R10)
+  - A `--payload` option in `bench-gc.mjs`; the README shows the item-sized and a stroke-sized scenario side by side, each with its scenario line, only as printed.
+  - Dependencies: DA-10, DA-12.
 
 - [ ] DA-13. **Package** (Gate E)
   - Bug-bash on the deployed URLs, README (one-minute explainer, screenshots, benchmark table, honest limits), video under 3 minutes, blog post, Kiro write-up.

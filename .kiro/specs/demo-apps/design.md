@@ -6,13 +6,31 @@ How the apps and the coordinator are built so that the demo script in `requireme
 
 ```
 kernel/src            pure CRDT (no DOM, network, storage, clock)
-shared/               transport, sync, panel, control page            (S5, adopted in the Nov 26 plan)
+shared/               LOGIC ONLY: transport, protocol, sync, rejoin, panel model, coordinator adapter, test networks   (S5; see "Shared code")
 coordinator/src/core  pure coordinator logic: membership, acks, frontier, eviction   (S6)
 apps/cursed-checklist   Vite app: main page + /control page, channel "bones-checklist"
 apps/graveyard-whiteboard   Vite app: main page + /control page, channel "bones-whiteboard"
 ```
 
-Apps and `shared/` import the kernel and the coordinator core through Vite aliases (no package publishing). The Checklist already imports the kernel this way. Each app keeps its own folder, as the hackathon requires; `shared/` is extracted only on day 4 (Mon Nov 30), once the Checklist flow works, so nothing is shared before it is needed.
+Apps and `shared/` import the kernel and the coordinator core through Vite aliases (no package publishing). The Checklist already imports the kernel this way. Each app keeps its own folder, as the hackathon requires; `shared/` is extracted only once the Checklist flow works (it did on Nov 28), so nothing is shared before it is needed.
+
+## Shared code (DA-11)
+
+`shared/` (alias `@bones/app-kit`) holds the modules that do not depend on the app's value type or on React: `transport`, `protocol`, `sync`, `rejoin`, the panel MODEL (`panelModel`, `runStress`-style helpers), `coordinatorAdapter`, `controlSession`, `test-support`, and the generic parts of `replica` (`newReplicaId`, `nextIncarnation`) and of `rejoinSession`. Three things become parameters: the channel name, the rejoin storage key, and the value validator (`isItem` for the Checklist, `isStroke` for the Whiteboard).
+
+**React stays in each app** (`App.tsx`, `main.tsx`, `session.ts`, `GraveyardPanel.tsx`, `ControlApp.tsx`, `control.tsx`), copied, not shared. Reason: Vite resolves a bare `react` import from the importing file's folder upward, so a component under `shared/` would not find the app's React, and giving `shared/` its own React would load two copies and break hooks ("Invalid hook call"). The kernel never hit this because it has no dependencies. Shared components would need `resolve.dedupe` and aliases for `react`, `react-dom` and `react/jsx-runtime`; that is out of scope.
+
+`shared/` has its own `package.json`, `tsconfig.json`, `vitest.config.ts` and CI job, like the coordinator. Timebox: 2 hours. If the move is still red after 30 minutes of fixing, revert and copy the files into the Whiteboard instead, and say so in the README.
+
+## Whiteboard (DA-12)
+
+- **Model** (`src/model.ts`): `Stroke = { color, width, points }`, `isStroke(value)` with the rules of R8.5, `MAX_POINTS = 400`, `COORD_MAX = 1000`.
+- **Drawing:** pointer events with `setPointerCapture`, `touch-action: none` on the canvas. Points are converted to logical units (0 to 1000) on input. A point is kept only if it is more than 2 units from the last kept point; if there are still more than `MAX_POINTS`, they are decimated evenly (first and last kept). A stroke with one point becomes two identical points (a dot). The in-progress stroke is drawn locally only. On `pointerup` the stroke is inserted after the last visible element (`crdt.insert(last?.id, stroke)`), so it draws on top, and sent with `sync.sendOp`.
+- **Rendering:** on every `sequenceChanged`, clear the canvas and draw every visible element whose value passes `isStroke`, in sequence order, scaled from logical units to the canvas size (and the device pixel ratio). A few hundred strokes redraw fast enough.
+- **Undo:** delete the newest visible stroke whose element ID starts with `crdt.replicaId + ':'`.
+- **Scribble:** about 100 random-walk strokes of about 150 points, inserted in batches of 10 with `setTimeout(…, 0)` between batches, through the same insert-and-send path; then **Bury all** deletes every visible stroke the same way. The panel's numbers move exactly as with the Checklist's Stress.
+- **Wiring:** channel `bones-whiteboard`, rejoin key `bones-whiteboard-rejoin`, Vite `base` from `BASE_PATH` (`/<repo>/graveyard-whiteboard/` in Pages), a second entry `control.html` (same origin, so it shares the channel), aliases for the kernel, the coordinator core and `@bones/app-kit`. `ci.yml` gets a Whiteboard job (test, build); `pages.yml` builds it next to the Checklist; `scripts/assemble-site.mjs` already lays out both.
+- **Panel and control page:** the same `GraveyardPanel` and `ControlApp` as the Checklist (copied React views over the shared model). The panel's Stress button is replaced by Scribble.
 
 ## Coordinator
 
@@ -61,11 +79,11 @@ Every message is a JSON string. Everything received is untrusted: parsed in `try
 
 - `Sync.pause()` / `resume()`: a paused sync sends and receives nothing and keeps counting local edits that were not sent. No timers are used to fake staleness.
 - Stress: 200 items of about 100 characters, then bury all, through the same code path as user clicks.
-- Rejoin: the evicted tab asks for a snapshot (from the coordinator page or a peer), calls `CRDT.fromSnapshot(snapshot, newReplicaId)` with `tab-xxxx.1`, then feeds every later operation through `applyOp`. A replica restored from a snapshot starts a fresh operation log, so it can only answer a hello with operations after the snapshot point (a README limitation).
+- Rejoin (built, DA-9; see "Wire format v2"): the evicted tab asks a surviving tab for a snapshot, reloads, and restores with `CRDT.fromSnapshot(snapshot, newReplicaId)` under `tab-xxxx.1`, then feeds every later operation through `applyOp`. A replica restored from a snapshot starts a fresh operation log, so it can only answer a hello with operations after the snapshot point (a README limitation).
 
 ## Graveyard panel
 
-Reads kernel queries only: `getAllElements()` (tombstones), `getGCStats()` (payloads reclaimed, bytes saved, replicas evicted, frontier), `getMembershipView()`. Labels: `tombstones (structure kept)`, `payload bytes reclaimed`, `stable frontier`, `epoch`, `members`, `evicted`. "Bytes saved" counts payload cleared from **both** the sequence and the operation log (kernel decision D-A).
+Reads kernel queries only: `getAllElements()` (tombstones), `getGCStats()` (payloads reclaimed, bytes saved, replicas evicted, frontier), `getMembershipView()`. Labels: `tombstones (structure kept)`, `estimated payload bytes reclaimed` (JSON length, not memory), `stable frontier`, `epoch`, `members`, `evicted`. "Bytes saved" counts payload cleared from **both** the sequence and the operation log (kernel decision D-A).
 
 ## Deploy
 
