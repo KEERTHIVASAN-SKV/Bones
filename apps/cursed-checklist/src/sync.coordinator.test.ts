@@ -234,6 +234,11 @@ describe('operations refused by fencing are counted, once each', () => {
     t.receive(encodeOp(c1)); // within the cutoff: applied, not counted
     for (const op of [c2, c3, c2, c3, c2]) t.receive(encodeOp(op)); // each refused op arrives again and again
 
+    // an author no view lists yet (a rejoined tab before its join view arrives) is refused by the
+    // kernel too, but it was NOT exorcised: the panel must not say so. Its operation comes again on a hello.
+    const newcomer = createReplica('c.1').insert(undefined, { text: 'too early' });
+    t.receive(encodeOp(newcomer));
+
     expect(sync.getStats().fenced).toEqual({ 'c.0': 2 });
     expect(changes).toBe(2);
     expect(texts(crdt)).toEqual(['ok']);

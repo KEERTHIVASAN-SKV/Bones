@@ -60,7 +60,8 @@ Decision filter before starting anything: does it appear in the demo script, a p
 - [x] DA-9. **Snapshot and Rejoin** (D6; R7; Gate C)
   - Kernel snapshot tasks KER-027 to KER-029, `CRDT.snapshot()`, `CRDT.fromSnapshot(snapshot, newReplicaId)`, UI Rejoin button.
   - Done (2026-11-28): `rejoin.ts`, `rejoinSession.ts`, the two wire messages in `protocol.ts`, the Rejoin banner in `App.tsx`; see the Rejoin bullet in `STATUS.md`. 12 new tests (219 in the app), 35 mutants caught. Demo D6 in real Edge, driven by a script, on a local build of the Pages artifact: 39 of 39 checks, two cycles (`.0` to `.1` to `.2`), same list, edits accepted again.
-  - **Gate C is NOT yet met on the deployed URL:** the live site still serves `b7c6bbf`, which has no Rejoin. After the next push has deployed, run D6 on the live site and record it.
+  - Gate C on the deployed URL (2026-11-28): the site built from `3281b83` passed D1 to D6 with a second rejoin cycle, 39 of 39 checks, in Microsoft Edge driven by a script.
+  - Fixed after the live run (review note): a survivor counted an operation from a rejoined ID that its view did not list yet as "refused ... it was exorcised". Only authors the tab's view shows as evicted are counted now (test extended, 2 mutants caught).
   - Dependencies: DA-2, DA-6.
 
 - [x] DA-10. **Benchmark** (D7; R10)

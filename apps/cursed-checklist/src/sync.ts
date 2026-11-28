@@ -52,7 +52,10 @@ export interface SyncStats {
   paused: boolean;
   /** Local operations made while paused that have not been sent yet. */
   unsent: number;
-  /** Distinct operations REFUSED because their author is evicted and they lie beyond its cutoff, per author. */
+  /**
+   * Distinct operations REFUSED because their author is evicted and they lie beyond its cutoff, per
+   * author. An author that no membership view lists yet is refused by the kernel too, but not counted.
+   */
   fenced: Record<string, number>;
 }
 
@@ -154,6 +157,11 @@ export function startSync<T>(
   });
 
   const countFenced = (op: Operation<unknown>): void => {
+    // Only an EXORCISED author is counted (the panel says "it was exorcised"). The kernel also
+    // refuses an author that no view lists yet, for example a tab that just rejoined under a new ID
+    // before this tab has installed the view that admits it; that operation arrives again on a later
+    // hello and is applied then, so it is not a refusal to report.
+    if (!crdt.getMembershipView().evictedMembers.has(op.replicaId)) return;
     if (fencedIds.has(op.id) || fencedIds.size >= MAX_FENCED_REMEMBERED) return;
     fencedIds.add(op.id);
     fencedByAuthor.set(op.replicaId, (fencedByAuthor.get(op.replicaId) ?? 0) + 1);
