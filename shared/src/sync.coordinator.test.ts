@@ -6,8 +6,8 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { MembershipView } from '@bones/kernel';
-import { createReplica, visibleItems } from './replica';
-import type { Item } from './replica';
+import { createReplica, visibleItems } from './test-items';
+import type { Item } from './test-items';
 import { HELLO_INTERVAL_MS, startSync } from './sync';
 import type { Sync } from './sync';
 import {

@@ -15,11 +15,15 @@ export default defineConfig({
   base,
   plugins: [react()],
   resolve: {
-    // The kernel and the coordinator core are imported from source through aliases (no publishing).
-    alias: {
-      '@bones/kernel': path.resolve(import.meta.dirname, '../../kernel/src/index.ts'),
-      '@bones/coordinator': path.resolve(import.meta.dirname, '../../coordinator/src/index.ts'),
-    },
+    // The kernel, the coordinator core and the shared app logic are imported from source through
+    // aliases (no publishing). Exact matches, so '@bones/app-kit/testing' is not read as a path
+    // inside '@bones/app-kit'. shared/ has no React and no other bare imports (design "Shared code").
+    alias: [
+      { find: /^@bones\/kernel$/, replacement: path.resolve(import.meta.dirname, '../../kernel/src/index.ts') },
+      { find: /^@bones\/coordinator$/, replacement: path.resolve(import.meta.dirname, '../../coordinator/src/index.ts') },
+      { find: /^@bones\/app-kit$/, replacement: path.resolve(import.meta.dirname, '../../shared/src/index.ts') },
+      { find: /^@bones\/app-kit\/testing$/, replacement: path.resolve(import.meta.dirname, '../../shared/src/test-support.ts') },
+    ],
   },
   build: {
     rollupOptions: {

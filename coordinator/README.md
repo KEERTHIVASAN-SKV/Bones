@@ -32,7 +32,7 @@ The coordinator imports the kernel source through an alias, so it needs no kerne
 
 ## Where it runs
 
-In the Cursed Checklist, `control.html` (a second page of the same build, so it shares the tabs' origin and channel) runs the core through `apps/cursed-checklist/src/coordinatorAdapter.ts`. The Whiteboard will get the same page when the shared code is extracted. A Node service is not built. Limits to know about:
+In the Cursed Checklist, `control.html` (a second page of the same build, so it shares the tabs' origin and channel) runs the core through `shared/src/coordinatorAdapter.ts` (the logic both apps share). The Whiteboard's control page uses the same adapter. A Node service is not built. Limits to know about:
 
 - The core keeps its state in memory. Reloading the control page resets the coordinator; open tabs keep their view.
 - A reloaded tab gets a new replica ID. Its old ID stays a member, silent, and holds the frontier back until it is exorcised.

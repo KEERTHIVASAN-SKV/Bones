@@ -1188,7 +1188,7 @@ Applications (KER-078 to KER-080)
 ### Phase 9: Transport Layer and Coordinator Service
 
 - [x] 75. **BroadcastChannel Transport (Multi-Tab Demo) [SHOULD]** (KER-75)
-  - **Status note**: done in apps/cursed-checklist: src/transport.ts (BroadcastChannel wrapper), src/protocol.ts (every message encoded and parsed in one place), src/sync.ts (broadcasts local operations, applies remote ones, answers hello with opsSince, carries the coordinator view and frontier to the kernel). Convergence across tabs is covered by the sync tests and by the scripted real-Edge run of the whole demo (21 of 21 checks, also against the deployed site on 2026-11-28).
+  - **Status note**: done in shared/src (the logic both demo apps use, alias @bones/app-kit; it was in apps/cursed-checklist/src until DA-11): transport.ts (BroadcastChannel wrapper, the channel name is set by each app), protocol.ts (every message encoded and parsed in one place), sync.ts (broadcasts local operations, applies remote ones, answers hello with opsSince, carries the coordinator view and frontier to the kernel). Convergence across tabs is covered by the sync tests and by the scripted real-Edge run of the whole demo (also against the deployed site on 2026-11-28).
   - Create transport layer using BroadcastChannel API
   - Serialize/broadcast operations between tabs
   - Listen for and apply remote operations

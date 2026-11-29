@@ -22,7 +22,7 @@ Needs Node 22.12 or newer (Vitest 5).
 cd apps/cursed-checklist
 npm ci
 npm run dev        # open the printed URL in two tabs
-npm test           # 219 tests
+npm test           # 8 tests here; the shared logic's 211 tests run in shared/ (npm ci && npm test)
 npm run build      # typecheck + production build into dist/
 ```
 
@@ -38,16 +38,12 @@ The app and the control page must be opened from the same site (they share a `Br
 
 | File | Role |
 |------|------|
-| `src/replica.ts` | creates the CRDT with a fresh replica ID; `isItem` and `visibleItems` decide what the UI shows |
-| `src/transport.ts` | a thin wrapper over `BroadcastChannel` |
-| `src/protocol.ts` | the wire format: one place that encodes and parses every message (untrusted input) |
-| `src/sync.ts` | `startSync(crdt, transport)`: broadcasts local operations, applies received ones, answers "hello" messages, carries the coordinator's messages to the kernel, and can pause (stall) |
+| `src/model.ts` | the item type, `isItem` and `visibleItems` (what the UI shows), and this app's names: channel `bones-checklist`, rejoin key `bones-checklist-rejoin` |
+| `src/stress.ts` | the Stress button: 200 items of 100 characters, then all buried, through the normal path |
+| `shared/src/` (alias `@bones/app-kit`) | the logic both demo apps use, with its tests: `transport.ts` (a thin wrapper over `BroadcastChannel`), `protocol.ts` (the wire format, one place that parses every message), `sync.ts` (broadcast, apply, hello catch-up, coordinator messages, pause), `rejoin.ts` and `rejoinSession.ts` (Rejoin over the wire and across the reload), `panel.ts` (the panel's numbers), `coordinatorAdapter.ts` (runs the coordinator core on a transport), `replica.ts` (replica IDs), `test-support.ts` (in-memory test networks). See `shared/README.md` |
 | `src/session.ts` | the one replica and one sync per page load (restored from a stored snapshot after a Rejoin) |
-| `src/rejoin.ts` | Rejoin over the wire: a surviving tab answers an exorcised tab's `snapshot-request`; the exorcised tab keeps the first valid `snapshot` |
-| `src/rejoinSession.ts` | Rejoin across the reload: stores the snapshot in `sessionStorage`, restores it at startup as the next incarnation of the old ID, and counts the edits that will be discarded |
 | `control.html`, `src/control.tsx`, `src/ControlApp.tsx`, `src/controlSession.ts` | the control page: a second page of the same build (same origin, so it shares the channel) that runs the coordinator |
-| `src/panel.ts`, `src/GraveyardPanel.tsx` | the Graveyard panel: `panelModel` computes the numbers (tested without a browser), the component renders them and has the Stall and Stress buttons |
-| `src/coordinatorAdapter.ts` | runs the pure coordinator core (`coordinator/src/core.ts`) on a transport with an injected clock |
+| `src/GraveyardPanel.tsx` | the Graveyard panel: renders `panelModel` (from `shared/`) and has the Stall and Stress buttons |
 | `src/App.tsx`, `src/main.tsx` | the UI (no `React.StrictMode`, see the comment in `main.tsx`) |
 
 **Catch-up.** `BroadcastChannel` does not replay messages sent before a tab opened. So every tab sends a hello with its version vector when it starts and every 3 seconds. A tab that hears a hello replies with the operations the sender lacks (`crdt.opsSince`). A tab that missed a message, or joined late, therefore catches up within one interval. Duplicated or reordered messages are harmless: the kernel drops duplicates and buffers operations that arrive early.
@@ -58,9 +54,9 @@ The app and the control page must be opened from the same site (they share a `Br
 
 ## Tests
 
-219 tests in 8 files (`replica.test.ts` 13, `transport.test.ts` 4, `sync.test.ts` 109, `protocol.test.ts` 45, `sync.coordinator.test.ts` 12, `coordinatorAdapter.test.ts` 17, `panel.test.ts` 11, `rejoin.test.ts` 8), all run with `npm test`:
+219 tests for this app's code, in two places. Here, 8 in 2 files (`model.test.ts` 3, `stress.test.ts` 5). In `shared/` (`cd shared && npm ci && npm test`), 211 in 8 files (`replica.test.ts` 11, `transport.test.ts` 3, `sync.test.ts` 109, `protocol.test.ts` 45, `sync.coordinator.test.ts` 12, `coordinatorAdapter.test.ts` 17, `panel.test.ts` 6, `rejoin.test.ts` 8). Before the shared code was extracted (DA-11) they were all here; none was dropped or added by the move:
 
-- `sync.test.ts` uses in-memory networks (`src/test-support.ts`) and a real `BroadcastChannel`. It includes 25 seeded runs where three replicas edit over a network that loses 30% and duplicates 20% of messages and delivers in random order, then recovers and must converge. It also has a table of 58 malformed or hostile messages, each of which must change nothing and send nothing.
+- `shared/src/sync.test.ts` uses in-memory networks (`shared/src/test-support.ts`) and a real `BroadcastChannel`. It includes 25 seeded runs where three replicas edit over a network that loses 30% and duplicates 20% of messages and delivers in random order, then recovers and must converge. It also has a table of 58 malformed or hostile messages, each of which must change nothing and send nothing.
 - `sync.ts` was mutation-checked by hand: 23 deliberate bugs (drop the hello reply, subscribe after the first hello, accept an array version vector, rethrow errors, and so on), each caught by a test.
 - `rejoin.test.ts` has the answering rules (who may answer, who must stay silent, the first answer wins), the asking rules (unusable replies ignored, the first valid one kept, the 5 second timeout), the restart from a stored snapshot (nine kinds of unusable stored data each give a fresh replica), and one smoke test of the whole story with the real tab code and the real coordinator: stall, exorcise, ask, restart as `c.1` with the same list, edits accepted again, then a second cycle as `c.2`. 35 deliberate bugs in `rejoin.ts`, `rejoinSession.ts`, `replica.ts`, `protocol.ts` and `sync.ts` were applied one at a time; all were caught (one survived the first version of the smoke test, because the tab's cutoff was 0, and the scenario was changed so it is caught).
 - Not covered by automated tests in the repo: React rendering (including the Rejoin banner and the reload itself). It was checked once by hand against the built app, with three real Edge tabs driven by a throwaway script (add, complete, concurrent adds, late tab, reload, HTML in an item, hostile messages on the channel). That script is not committed.

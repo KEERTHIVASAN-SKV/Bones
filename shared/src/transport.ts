@@ -4,9 +4,6 @@
  * sent before a tab opened (sync.ts handles catch-up).
  */
 
-/** Channel shared by every Cursed Checklist tab. */
-export const CHANNEL_NAME = 'bones-checklist';
-
 export interface Transport {
   /** Send a message to every other tab on the channel (never back to this one). */
   send(message: string): void;
@@ -21,7 +18,11 @@ export interface Transport {
   close(): void;
 }
 
-export function createBroadcastTransport(name: string = CHANNEL_NAME): Transport {
+/**
+ * @param name - The app's channel (`bones-checklist`, `bones-whiteboard`). Required: two apps on
+ *   one channel would apply each other's operations.
+ */
+export function createBroadcastTransport(name: string): Transport {
   const channel = new BroadcastChannel(name);
   return {
     send(message) {

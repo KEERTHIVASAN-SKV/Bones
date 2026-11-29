@@ -1,0 +1,20 @@
+{
+  "name": "@bones/app-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Logic shared by the Bones demo apps (no React): transport, wire format, sync, rejoin, panel model, coordinator adapter, test networks (DA-11)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

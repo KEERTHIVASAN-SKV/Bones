@@ -11,15 +11,19 @@ import type { MembershipView, OpIdKey } from '@bones/kernel';
 import { startCoordinator } from './coordinatorAdapter';
 import { decode, encodeSnapshot, encodeSnapshotRequest, encodeView } from './protocol';
 import type { Incoming } from './protocol';
-import { createReplica, visibleItems } from './replica';
-import type { Item } from './replica';
+import { createReplica, visibleItems } from './test-items';
+import type { Item } from './test-items';
 import { MAX_ANSWER_DELAY_MS, REJOIN_TIMEOUT_MS } from './rejoin';
-import { createSessionReplica, REJOIN_STORAGE_KEY, stashRejoin, unacceptedEdits } from './rejoinSession';
+import { createRejoinSession, unacceptedEdits } from './rejoinSession';
 import type { SessionStore } from './rejoinSession';
 import { HELLO_INTERVAL_MS, startSync } from './sync';
 import type { Sync } from './sync';
 import { createBus, createManualTransport, seededRandom } from './test-support';
 import type { RecordingTransport } from './test-support';
+
+/** The apps pass their own key ('bones-checklist-rejoin', 'bones-whiteboard-rejoin'). */
+const REJOIN_STORAGE_KEY = 'bones-test-rejoin';
+const { stashRejoin, createSessionReplica } = createRejoinSession<Item>(REJOIN_STORAGE_KEY);
 
 const stoppers: Array<() => void> = [];
 beforeEach(() => {

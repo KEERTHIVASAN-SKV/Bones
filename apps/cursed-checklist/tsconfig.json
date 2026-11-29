@@ -16,7 +16,9 @@
     "types": ["vite/client"],
     "paths": {
       "@bones/kernel": ["../../kernel/src/index.ts"],
-      "@bones/coordinator": ["../../coordinator/src/index.ts"]
+      "@bones/coordinator": ["../../coordinator/src/index.ts"],
+      "@bones/app-kit": ["../../shared/src/index.ts"],
+      "@bones/app-kit/testing": ["../../shared/src/test-support.ts"]
     }
   },
   "include": ["src"]

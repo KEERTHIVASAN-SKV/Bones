@@ -6,17 +6,20 @@
  * Importing this file starts syncing, so only the app entry (App.tsx) imports it; tests build
  * their own replicas with `createReplica` and `startSync`.
  */
-import { createSessionReplica, getSessionStore } from './rejoinSession';
-import { startSync } from './sync';
-import { createBroadcastTransport } from './transport';
+import { createBroadcastTransport, createRejoinSession, getSessionStore, startSync } from '@bones/app-kit';
+import { CHANNEL_NAME, REJOIN_STORAGE_KEY } from './model';
+import type { Item } from './model';
 
-const transport = createBroadcastTransport();
+const transport = createBroadcastTransport(CHANNEL_NAME);
+
+/** Rejoin across a reload, under this app's own storage key. */
+export const rejoinSession = createRejoinSession<Item>(REJOIN_STORAGE_KEY);
 
 /**
  * The CRDT of this tab: a new random replica ID, unless this page load follows a Rejoin, in which
- * case it is restored from the snapshot the old page stored (rejoinSession.ts).
+ * case it is restored from the snapshot the old page stored.
  */
-export const crdt = createSessionReplica(getSessionStore());
+export const crdt = rejoinSession.createSessionReplica(getSessionStore());
 
 /** Broadcasts this tab's operations and answers other tabs' hellos. */
 export const sync = startSync(crdt, transport);

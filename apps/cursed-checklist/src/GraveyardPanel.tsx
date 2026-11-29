@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { CRDT } from '@bones/kernel';
-import { panelModel, runStress, STRESS_COUNT } from './panel';
-import type { PanelModel } from './panel';
-import type { Item } from './replica';
-import type { Sync } from './sync';
+import { panelModel } from '@bones/app-kit';
+import type { PanelModel, Sync } from '@bones/app-kit';
+import type { Item } from './model';
+import { runStress, STRESS_COUNT } from './stress';
 
 /** The panel's numbers, re-read whenever the document, the membership, the GC or the sync counters change. */
 function usePanel(crdt: CRDT<Item>, sync: Sync): PanelModel {

@@ -9,7 +9,7 @@ import { startCoordinator } from './coordinatorAdapter';
 import type { CoordinatorAdapter } from './coordinatorAdapter';
 import { decode, encodeHello, encodeOp, encodePrepared } from './protocol';
 import type { Incoming } from './protocol';
-import { createReplica, visibleItems } from './replica';
+import { createReplica, visibleItems } from './test-items';
 import { HELLO_INTERVAL_MS, startSync } from './sync';
 import type { Sync } from './sync';
 import { createBus, createManualTransport } from './test-support';

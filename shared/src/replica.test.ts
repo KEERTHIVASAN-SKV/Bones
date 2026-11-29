@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { isValidReplicaId } from '@bones/kernel';
-import { createReplica, isItem, MAX_ITEM_LENGTH, newReplicaId, nextIncarnation, visibleItems } from './replica';
+import { createReplica, newReplicaId, nextIncarnation } from './replica';
+import { createReplica as createItemReplica, visibleItems } from './test-items';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -49,42 +50,16 @@ describe('createReplica', () => {
   });
 });
 
-describe('isItem (values received from other tabs)', () => {
-  it('accepts { text } with 1 to MAX_ITEM_LENGTH characters', () => {
-    expect(isItem({ text: 'a' })).toBe(true);
-    expect(isItem({ text: 'x'.repeat(MAX_ITEM_LENGTH) })).toBe(true);
-  });
-
-  it('rejects anything else', () => {
-    for (const bad of [
-      undefined,
-      null,
-      'text',
-      42,
-      [],
-      ['text'],
-      {},
-      { text: '' },
-      { text: 'x'.repeat(MAX_ITEM_LENGTH + 1) },
-      { text: 5 },
-      { text: null },
-      { title: 'a' },
-    ]) {
-      expect(isItem(bad)).toBe(false);
-    }
-  });
-});
-
-describe('visibleItems (what the UI renders)', () => {
+describe('visibleValues (what an app renders; here with the test item validator)', () => {
   it('returns live elements whose value is a well-formed item, in sequence order', () => {
-    const c = createReplica('v.0');
+    const c = createItemReplica('v.0');
     const a = c.insert(undefined, { text: 'a' });
     c.insert(a.id, { text: 'b' });
     expect(visibleItems(c).map((e) => e.value.text)).toEqual(['a', 'b']);
   });
 
   it('hides deleted items', () => {
-    const c = createReplica('v.0');
+    const c = createItemReplica('v.0');
     const a = c.insert(undefined, { text: 'a' });
     c.insert(a.id, { text: 'b' });
     c.delete(a.id);
@@ -92,7 +67,7 @@ describe('visibleItems (what the UI renders)', () => {
   });
 
   it('hides elements whose value is not an item, WITHOUT removing them from the CRDT', () => {
-    const c = createReplica('v.0');
+    const c = createItemReplica('v.0');
     // a malformed value that arrived from another tab and was applied (see sync.ts)
     c.insert(undefined, 5 as unknown as { text: string });
     c.insert(undefined, { text: '' });

@@ -26,6 +26,19 @@ jobs:
         working-directory: coordinator
       - run: npm test
         working-directory: coordinator
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: shared/package-lock.json }
+      # the apps' shared logic (no React); it imports the kernel and the coordinator core from source
+      - run: npm ci
+        working-directory: shared
+      - run: npm run typecheck
+        working-directory: shared
+      - run: npm test
+        working-directory: shared
   checklist:
     runs-on: ubuntu-latest
     steps:

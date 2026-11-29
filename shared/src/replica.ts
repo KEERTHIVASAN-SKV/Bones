@@ -1,13 +1,9 @@
+/**
+ * Replica IDs and the values an app shows. Nothing here knows an app's value type: each app passes
+ * its own validator (`isItem` in the Checklist, `isStroke` in the Whiteboard).
+ */
 import { CRDT, isValidReplicaId } from '@bones/kernel';
 import type { Element } from '@bones/kernel';
-
-/** A checklist item: the value stored in each CRDT element. */
-export interface Item {
-  text: string;
-}
-
-/** Longest item text accepted from the input box or from another tab. */
-export const MAX_ITEM_LENGTH = 200;
 
 /**
  * A new replica ID for this page load: `tab-<8 hex>.0` (`.0` is the incarnation).
@@ -52,33 +48,23 @@ export function nextIncarnation(replicaId: string): string {
  *
  * @param replicaId - Defaults to a fresh {@link newReplicaId}; tests pass a fixed one
  */
-export function createReplica(replicaId: string = newReplicaId()): CRDT<Item> {
-  return new CRDT<Item>(replicaId);
+export function createReplica<T>(replicaId: string = newReplicaId()): CRDT<T> {
+  return new CRDT<T>(replicaId);
 }
 
-/**
- * True if a value received from another tab is a well-formed item. Operations carrying anything
- * else are still applied (dropping one would leave a gap in its author's sequence and stall every
- * later op from that author), but {@link visibleItems} hides them, so the UI only ever renders
- * `{ text: string }`.
- */
-export function isItem(value: unknown): value is Item {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const text = (value as { text?: unknown }).text;
-  return typeof text === 'string' && text.length > 0 && text.length <= MAX_ITEM_LENGTH;
-}
-
-/** A live CRDT element whose value has been checked to be an {@link Item}. */
-export type ItemElement = Element<Item> & { value: Item };
+/** A live CRDT element whose value has been checked by the app's validator. */
+export type ValueElement<T> = Element<T> & { value: T };
 
 /**
- * The elements the UI renders: live (not deleted) elements, in sequence order, whose value is a
- * well-formed {@link Item}. Elements with any other value stay in the CRDT (later ops may be
- * anchored on them) and are only hidden here.
+ * The elements an app renders: live (not deleted) elements, in sequence order, whose value passes
+ * `isValue`. Operations carrying anything else are still APPLIED (dropping one would leave a gap in
+ * its author's sequence and stall every later operation from that author); they are only hidden
+ * here, and stay in the structure because later operations may be anchored on them.
  *
  * @param crdt - The replica to read
+ * @param isValue - The app's validator for a value received from another tab
  * @returns Copies of the visible elements
  */
-export function visibleItems(crdt: CRDT<Item>): ItemElement[] {
-  return crdt.getSequence().filter((e): e is ItemElement => isItem(e.value));
+export function visibleValues<T>(crdt: CRDT<T>, isValue: (value: unknown) => value is T): ValueElement<T>[] {
+  return crdt.getSequence().filter((e): e is ValueElement<T> => isValue(e.value));
 }

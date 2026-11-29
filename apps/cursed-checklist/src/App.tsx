@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { MAX_ITEM_LENGTH, isItem, visibleItems } from './replica';
-import type { ItemElement } from './replica';
+import { getSessionStore, REJOIN_TIMEOUT_MS, unacceptedEdits } from '@bones/app-kit';
+import type { RejoinStatus } from '@bones/app-kit';
 import { GraveyardPanel } from './GraveyardPanel';
-import { REJOIN_TIMEOUT_MS } from './rejoin';
-import type { RejoinStatus } from './rejoin';
-import { getSessionStore, stashRejoin, unacceptedEdits } from './rejoinSession';
-import { crdt, sync } from './session';
+import { MAX_ITEM_LENGTH, isItem, visibleItems } from './model';
+import type { ItemElement } from './model';
+
+import { crdt, rejoinSession, sync } from './session';
 
 /** The items to render; re-renders whenever the CRDT's visible sequence changes (local or remote). */
 function useItems(): ItemElement[] {
@@ -56,7 +56,7 @@ export function App() {
   // the running page; the new page load restores from it under the next incarnation of this ID.
   useEffect(() => {
     if (rejoin.state !== 'ready') return;
-    if (stashRejoin(getSessionStore(), rejoin.snapshot, crdt.replicaId)) {
+    if (rejoinSession.stashRejoin(getSessionStore(), rejoin.snapshot, crdt.replicaId)) {
       location.reload();
     } else {
       setRejoinNote('This browser blocks session storage, so the page cannot restart from the snapshot. Reload the page to get a new replica instead.');

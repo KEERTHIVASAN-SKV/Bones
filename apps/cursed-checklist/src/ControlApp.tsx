@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CoordinatorStatus, EvictionRefusal } from '@bones/coordinator';
-import type { CoordinatorAdapter } from './coordinatorAdapter';
+import type { CoordinatorAdapter } from '@bones/app-kit';
 
 const REFUSALS: Record<EvictionRefusal, string> = {
   'invalid-id': 'That is not a valid replica ID.',

@@ -69,7 +69,8 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Done (2026-11-28): `npm run bench:gc` in `kernel/`. Four runs of one seeded history (no GC, stalled and never evicted, evicted, nobody stalled); it reports estimated payload bytes held in the sequence and in the log, the tombstone count (unchanged, and the script checks it), payloads reclaimed, estimated bytes saved and run time. Nine built-in checks; five deliberate kernel bugs each make it fail. The README contains the script's output, unedited, and its limits. No new tests were added to the suite.
   - Dependencies: DA-2.
 
-- [ ] DA-11. **Extract `shared/`** (R8; S5; design "Shared code")
+- [x] DA-11. **Extract `shared/`** (R8; S5; design "Shared code")
+  - Done (2026-11-29): `shared/src/` with 211 tests, the Checklist with 8 (the same 219 as before); `controlSession` and Stress stayed in the app (they name the channel and make items). `ci.yml` has a `shared` job. D1 to D6 with two rejoin cycles: 39 of 39 in real Edge on a local build of the Pages artifact. About one hour; no fallback needed. The Checklist uses `vite.config.ts` for its tests, so there is no separate `vitest.config.ts` there.
   - Logic only (no React): `transport`, `protocol`, `sync`, `rejoin`, the panel model, `coordinatorAdapter`, `controlSession`, `test-support`, and the generic parts of `replica` and `rejoinSession`, with their tests, to `shared/src/`, imported by the alias `@bones/app-kit`. Both app folders must still exist.
   - Parameters instead of constants: channel name, rejoin storage key, value validator.
   - `shared/package.json`, `tsconfig.json`, `vitest.config.ts`, a `shared` job in `ci.yml`, and the alias in the Checklist's `vite.config.ts`, `vitest.config.ts` and `tsconfig.json`.

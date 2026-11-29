@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CHANNEL_NAME, createBroadcastTransport } from './transport';
+import { createBroadcastTransport } from './transport';
 
 /** Wait until `check` is true (real BroadcastChannel delivery is asynchronous). */
 async function waitFor(check: () => boolean, timeoutMs = 2000): Promise<void> {
@@ -11,10 +11,6 @@ async function waitFor(check: () => boolean, timeoutMs = 2000): Promise<void> {
 }
 
 describe('createBroadcastTransport (real BroadcastChannel, as in the browser)', () => {
-  it('uses the channel name bones-checklist by default', () => {
-    expect(CHANNEL_NAME).toBe('bones-checklist');
-  });
-
   it('delivers a string to the other transports on the same channel, not back to the sender', async () => {
     const name = `test-${Math.random()}`;
     const a = createBroadcastTransport(name);

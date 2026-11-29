@@ -5,10 +5,10 @@
  * It uses the SAME channel as the app tabs, so the control page must be served from the same
  * origin as the app (it is a second page of the same build).
  */
-import { startCoordinator } from './coordinatorAdapter';
-import { createBroadcastTransport } from './transport';
+import { createBroadcastTransport, startCoordinator } from '@bones/app-kit';
+import { CHANNEL_NAME } from './model';
 
-const transport = createBroadcastTransport();
+const transport = createBroadcastTransport(CHANNEL_NAME);
 
 export const coordinator = startCoordinator(transport, Date.now);
 
