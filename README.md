@@ -237,6 +237,23 @@ What this shows and does not show:
 - The unit is estimated bytes (JSON length of the payload), which is not the memory a browser uses. The sequence and the log hold the same payload objects, so the two byte columns are not added together.
 - It is one seeded scenario with 3 replicas and 100-character payloads, in one process, with full delivery between live replicas. It says nothing about other workloads, network loss, or large documents.
 
+### Second scenario: stroke-sized payloads
+
+The same script with `npm run bench:gc -- --payload 1900` (in PowerShell, quote the separator: `npm run bench:gc '--' --payload 1900`, because PowerShell removes a bare `--`): each payload is 1,900 characters, about one Whiteboard Scribble stroke (in the browser run, 100 Scribble strokes were about 191,000 estimated bytes). Output from a run on 2026-11-29 (the scenario line, the table and the summary; all nine built-in checks passed, as above):
+
+Node v22.17.0, seed 20261128, 2,000 operations (40% deletes, 1900-character payloads), 3 replicas. c.0 is live for the first 200 operations and then stalls (sends and receives nothing). Numbers are read from survivor a.0. Cutoff used for the eviction: 69. Eviction step (membership change + GC pass): 7.3 ms.
+
+| run | tombstones (structure kept) | visible items | payloads reclaimed | estimated payload bytes held in the sequence | estimated payload bytes held in the operation log | estimated bytes saved | run time (ms) |
+|---|---|---|---|---|---|---|---|
+| no GC at all | 783 | 434 | 0 of 783 | 2,325,687 | 2,325,687 | 0 | 748.2 |
+| c stalled, never evicted (= before the eviction) | 783 | 434 | 75 of 783 | 2,182,362 | 2,182,362 | 143,325 | 617.7 |
+| c stalled, then exorcised (after the eviction) | 783 | 434 | 783 of 783 | 829,374 | 829,374 | 1,496,313 | 630.6 |
+| nobody stalled (reference) | 783 | 434 | 783 of 783 | 829,374 | 829,374 | 1,496,313 | 601.8 |
+
+Eviction freed 1,352,988 of 2,182,362 estimated payload bytes held in the sequence (62.0%) and 1,352,988 of 2,182,362 in the operation log (62.0%). The tombstone count stayed at 783: Stage 1 GC reclaims payloads, not structure.
+
+The payload text is drawn from the same seeded generator as the edits, so a larger payload also changes which edits happen (783 tombstones here, 791 above). The two tables are two scenarios, not one history at two payload sizes. In both, the eviction freed about the same share (62.0% and 63.0%); with larger payloads the same share is far more bytes (1,352,988 here, 79,143 above).
+
 ## Specification
 
 Full specification documents are in `.kiro/specs/crdt-kernel/`:

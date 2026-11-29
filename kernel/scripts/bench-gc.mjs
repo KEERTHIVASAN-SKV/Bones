@@ -2,7 +2,7 @@
 /**
  * GC benchmark (DA-10, requirements R10). What does evicting a stalled replica free?
  *
- *   cd kernel && npm run build && node scripts/bench-gc.mjs [--ops 2000] [--seed 20261128]
+ *   cd kernel && npm run build && node scripts/bench-gc.mjs [--ops 2000] [--seed 20261128] [--payload 100]
  *   (or: npm run bench:gc, which builds first)
  *
  * It uses the BUILT kernel (`../dist/index.js`), so it measures the code that ships. It lives
@@ -61,7 +61,13 @@ const OPS = option('ops', 2000, 100);
 const SEED = option('seed', 20261128, 0);
 const STALL_AT = Math.floor(OPS * 0.1); // c is live for the first 10% of the operations
 const DELETE_SHARE = 0.4;
-const PAYLOAD_CHARS = 100;
+// Characters of text per inserted payload. 100 is a Checklist item; about 1,900 is the size of one
+// Whiteboard Scribble stroke (100 of them were about 191,000 estimated bytes in the browser run).
+const PAYLOAD_CHARS = option('payload', 100, 1);
+if (PAYLOAD_CHARS > 100000) {
+  console.error(`bench-gc: --payload is at most 100000, got ${PAYLOAD_CHARS}`);
+  process.exit(2);
+}
 const ACK_EVERY = 50; // operations between two rounds of hellos (acknowledgements + a new frontier)
 const IDS = ['a.0', 'b.0', 'c.0'];
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';

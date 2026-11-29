@@ -86,8 +86,9 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Built (2026-11-29), box stays unticked until the deployed URL passes: 5 tests; real Edge on a local build of the Pages artifact 36 of 36 (see STATUS, Gate D); `ci.yml` and `pages.yml` wired.
   - Dependencies: DA-11.
 
-- [ ] DA-10b. **Second benchmark scenario** (D7; R10)
+- [x] DA-10b. **Second benchmark scenario** (D7; R10)
   - A `--payload` option in `bench-gc.mjs`; the README shows the item-sized and a stroke-sized scenario side by side, each with its scenario line, only as printed.
+  - Done (2026-11-29): `npm run bench:gc -- --payload 1900`; the README's second table is the script's output, unedited, with a note that the two scenarios are different histories. The default output is unchanged.
   - Dependencies: DA-10, DA-12.
 
 - [ ] DA-13. **Package** (Gate E)
