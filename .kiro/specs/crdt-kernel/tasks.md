@@ -1256,6 +1256,7 @@ Applications (KER-078 to KER-080)
 ### Phase 10: Applications (Outside Kernel Scope, but Required)
 
 - [ ] 79. **Graveyard Whiteboard Implementation [MUST]** (KER-79)
+  - **Status note**: partly done, box stays unticked. Built in apps/graveyard-whiteboard (demo-apps DA-12, spec R8): strokes are CRDT elements, draw operations sync across tabs (real Edge, scripted, 36 of 36 checks on a local build of the Pages artifact), and the Graveyard panel shows the kernel state (tombstones, payloads reclaimed, estimated bytes, frontier, epoch, members, evicted). Open: "UI responsive and polished" (the design pass), and the run on the deployed URL.
   - React app for collaborative drawing
   - Use CRDT kernel for state management
   - Display operations as strokes

@@ -83,6 +83,7 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Wiring: channel `bones-whiteboard`, key `bones-whiteboard-rejoin`, `BASE_PATH` `/<repo>/graveyard-whiteboard/`, a CI job, build and test steps in `pages.yml`.
   - Tests: `isStroke` (valid and each invalid case), downsampling (cap and dot), one Undo smoke test.
   - Done when (Gate D): on the deployed URL, two windows draw live, Scribble moves the panel's numbers, stall then exorcise reclaims, Rejoin works.
+  - Built (2026-11-29), box stays unticked until the deployed URL passes: 5 tests; real Edge on a local build of the Pages artifact 36 of 36 (see STATUS, Gate D); `ci.yml` and `pages.yml` wired.
   - Dependencies: DA-11.
 
 - [ ] DA-10b. **Second benchmark scenario** (D7; R10)

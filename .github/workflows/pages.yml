@@ -21,7 +21,12 @@ jobs:
       # the whole repo is checked out: the app's aliases read ../../kernel and ../../coordinator
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: apps/cursed-checklist/package-lock.json }
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/cursed-checklist/package-lock.json
+            apps/graveyard-whiteboard/package-lock.json
       - run: npm ci
         working-directory: apps/cursed-checklist
       - run: npm test
@@ -32,6 +37,16 @@ jobs:
         env:
           # the app lives at https://<user>.github.io/<repo>/cursed-checklist/
           BASE_PATH: /${{ github.event.repository.name }}/cursed-checklist/
+      - run: npm ci
+        working-directory: apps/graveyard-whiteboard
+      - run: npm test
+        working-directory: apps/graveyard-whiteboard
+      - name: Build the Graveyard Whiteboard
+        run: npm run build
+        working-directory: apps/graveyard-whiteboard
+        env:
+          # the app lives at https://<user>.github.io/<repo>/graveyard-whiteboard/
+          BASE_PATH: /${{ github.event.repository.name }}/graveyard-whiteboard/
       - name: Assemble the site
         run: node scripts/assemble-site.mjs
       - uses: actions/configure-pages@v5

@@ -2,7 +2,7 @@
 
 A small, educational CRDT kernel: a Replicated Growable Array (RGA) with version vectors, membership and fencing, and tombstone reclamation, plus two demo apps. Built for the Kiroween 2026 hackathon (Skeleton Crew category) with spec-driven development in Kiro.
 
-**Live demo:** <https://keerthivasan-skv.github.io/Bones/>. The Cursed Checklist is at [`/cursed-checklist/`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/) and its control page (the coordinator) at [`/cursed-checklist/control.html`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/control.html). Open the control page in one window and the app in two more windows of the same browser (tabs sync through `BroadcastChannel`, so other browsers and devices are not connected). Without the control page open, nothing is reclaimed, and the app's panel says so.
+**Live demo:** <https://keerthivasan-skv.github.io/Bones/>. The Cursed Checklist is at [`/cursed-checklist/`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/) and its control page (the coordinator) at [`/cursed-checklist/control.html`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/control.html). The Graveyard Whiteboard is at [`/graveyard-whiteboard/`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/), with its own control page at [`/graveyard-whiteboard/control.html`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/control.html) (on the live site once this commit is pushed and the Pages workflow has run). For either app, open the control page in one window and the app in two more windows of the same browser (tabs sync through `BroadcastChannel`, so other browsers and devices are not connected). Without the control page open, nothing is reclaimed, and the app's panel says so.
 
 ## Status
 
@@ -20,9 +20,9 @@ Last verified numbers (tests, coverage) are in [STATUS.md](STATUS.md). Summary:
 | Gate A property tests: frontier safety, GC safety including the redacted log, fencing, snapshot rejoin (22 + 6 properties) | done, seeded |
 | `coordinator/` | the pure decision core (membership, frontier, manual two-phase eviction) is built and tested (116 tests, including a whole-stack test that runs real replicas and the core over a lossy network with a stalled replica and an eviction); it runs in the browser on the Checklist's control page. No Node service |
 | `apps/cursed-checklist` | works: sync across tabs, the control page (Exorcise), the Graveyard panel, Stall and Stress buttons, and a **Rejoin** button for an exorcised tab (219 tests). The demo script D1 to D6, including two Rejoin cycles, passed on the deployed site in real Edge, driven by a script. Live at the URL above |
-| `apps/graveyard-whiteboard` | placeholder (the second app folder the Skeleton Crew category requires) |
+| `apps/graveyard-whiteboard` | works: live drawing (one operation per stroke), Undo (buries your newest stroke), Scribble and Bury all, the same control page, Graveyard panel, Stall and Rejoin (5 tests here; the shared logic is tested in `shared/`). The whole demo passed 36 of 36 checks in real Edge, driven by a script, on a local build of the Pages artifact. Not yet checked on the deployed URL |
 
-Replicas exchange operations and converge, a stalled replica holds back garbage collection, a manual eviction lets it move, the evicted replica's later edits are refused, and a returning replica rejoins from a snapshot under a new ID (see the examples below). What is NOT done yet: the second app, the demo video and the write-up. Numbers are in [STATUS.md](STATUS.md).
+Replicas exchange operations and converge, a stalled replica holds back garbage collection, a manual eviction lets it move, the evicted replica's later edits are refused, and a returning replica rejoins from a snapshot under a new ID (see the examples below). What is NOT done yet: the Whiteboard on the deployed URL, the design pass, the demo video and the write-up. Numbers are in [STATUS.md](STATUS.md).
 
 ## Run it
 
@@ -44,7 +44,7 @@ Other kernel scripts (run inside `kernel/`): `npm run typecheck`, `npm run build
 | Path | What it is |
 |------|------------|
 | `kernel/` | The pure TypeScript CRDT kernel (no DOM, network, storage, clocks or randomness in `kernel/src`) |
-| `apps/graveyard-whiteboard/` | Collaborative drawing app (placeholder) |
+| `apps/graveyard-whiteboard/` | Collaborative drawing app with the control page and the Graveyard panel (works; see its README) |
 | `apps/cursed-checklist/` | Collaborative to-do app with the control page and the Graveyard panel (works; see its README) |
 | `shared/` | The logic both apps use (alias `@bones/app-kit`, no React): transport, wire format, sync, rejoin, the panel's numbers, the coordinator adapter; 211 tests |
 | `coordinator/` | The coordinator's pure decision core (membership, frontier, manual eviction); no standalone service |

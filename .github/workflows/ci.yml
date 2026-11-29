@@ -51,3 +51,15 @@ jobs:
         working-directory: apps/cursed-checklist
       - run: npm run build
         working-directory: apps/cursed-checklist
+  whiteboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/graveyard-whiteboard/package-lock.json }
+      - run: npm ci
+        working-directory: apps/graveyard-whiteboard
+      - run: npm test
+        working-directory: apps/graveyard-whiteboard
+      - run: npm run build
+        working-directory: apps/graveyard-whiteboard
