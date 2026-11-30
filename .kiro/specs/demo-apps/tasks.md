@@ -95,7 +95,8 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Split into DA-13a to DA-13e below. The human-only parts are NOT tasks for the agent and stay unticked until the human does them: the manual run of both apps on the deployed URLs (and recording Gate D), the video, the blog post, the social post, student details, the Devpost form.
   - Dependencies: DA-12, DA-10.
 
-- [ ] DA-13a. **Landing page text and links** (R11.1, R11.2)
+- [x] DA-13a. **Landing page text and links** (R11.1, R11.2)
+  - Done (2026-11-29): `_site/index.html` built locally has the three lines; the self-check exited 1 for each of three deliberate breakages (line 1 removed, line 3 removed, control-page links removed). Not yet seen on the deployed URL.
   - Done when: `node scripts/assemble-site.mjs`, run after building both apps, writes `_site/index.html` with the three lines (control page first, then two more windows; links to both apps and both control pages; "Windows sync inside one browser (simulated network). No server."), and the script exits 1 if any of them is missing.
 
 - [ ] DA-13b. **Design pass** (R11.3)

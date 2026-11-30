@@ -3,7 +3,7 @@
 //
 // An app is any folder apps/<name> that has a dist/ directory. The landing page links only to apps that
 // were actually built, so a missing app is never advertised. Fails (exit 1) if nothing was built.
-import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ const APPS = {
   },
   'graveyard-whiteboard': {
     title: 'Graveyard Whiteboard',
-    text: 'A collaborative drawing board.',
+    text: 'A collaborative drawing board. Open it in two or three windows, and open the control page once to run the coordinator.',
     pages: [['control.html', 'Control page (the coordinator)']],
   },
 };
@@ -53,9 +53,12 @@ const items = built
   })
   .join('\n');
 
-writeFileSync(
-  join(out, 'index.html'),
-  `<!doctype html>
+// The three lines a judge reads first (demo-apps requirement R11): how to see the demo, where, and why
+// one window alone looks idle. Line 2 is the list of links below.
+const HOW_TO = 'Open a control page first, then open the app in two more windows of this browser.';
+const SCOPE = 'Windows sync inside one browser (simulated network). No server.';
+
+const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -64,15 +67,32 @@ writeFileSync(
   </head>
   <body>
     <h1>Bones</h1>
-    <p>An educational CRDT kernel with a garbage-collection demo. It is not production-ready and does not replace Yjs, Automerge or Loro.</p>
+    <p><strong>${escapeHtml(HOW_TO)}</strong></p>
     <ul>
 ${items}
     </ul>
-    <p>Tabs sync through BroadcastChannel, so they must be windows of the same browser.</p>
+    <p><strong>${escapeHtml(SCOPE)}</strong></p>
+    <p>An educational CRDT kernel with a garbage-collection demo. It is not production-ready and does not replace Yjs, Automerge or Loro.</p>
   </body>
 </html>
-`
-);
+`;
+writeFileSync(join(out, 'index.html'), html);
+
+// Self-check (DA-13a): read back what was written and fail if a judge would miss any of the three lines.
+const written = readFileSync(join(out, 'index.html'), 'utf8');
+const missing = [];
+if (!written.includes(escapeHtml(HOW_TO))) missing.push('line 1 (open a control page first)');
+if (!written.includes(escapeHtml(SCOPE))) missing.push('line 3 (one browser, no server)');
+for (const name of built) {
+  if (!written.includes(`href="${encodeURI(name)}/"`)) missing.push(`line 2: the link to ${name}`);
+  if (existsSync(join(out, name, 'control.html')) && !written.includes(`href="${encodeURI(name)}/control.html"`)) {
+    missing.push(`line 2: the link to ${name}'s control page`);
+  }
+}
+if (missing.length > 0) {
+  console.error(`assemble-site: the landing page is missing ${missing.join('; ')}`);
+  process.exit(1);
+}
 // GitHub Pages would otherwise run Jekyll over the files.
 writeFileSync(join(out, '.nojekyll'), '');
 
