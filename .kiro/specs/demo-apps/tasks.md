@@ -91,9 +91,25 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Done (2026-11-29): `npm run bench:gc -- --payload 1900`; the README's second table is the script's output, unedited, with a note that the two scenarios are different histories. The default output is unchanged.
   - Dependencies: DA-10, DA-12.
 
-- [ ] DA-13. **Package** (Gate E)
-  - Bug-bash on the deployed URLs, README (one-minute explainer, screenshots, benchmark table, honest limits), video under 3 minutes, blog post, Kiro write-up.
+- [ ] DA-13. **Package** (Gate E; R11, R12; design "Package")
+  - Split into DA-13a to DA-13e below. The human-only parts are NOT tasks for the agent and stay unticked until the human does them: the manual run of both apps on the deployed URLs (and recording Gate D), the video, the blog post, the social post, student details, the Devpost form.
   - Dependencies: DA-12, DA-10.
+
+- [ ] DA-13a. **Landing page text and links** (R11.1, R11.2)
+  - Done when: `node scripts/assemble-site.mjs`, run after building both apps, writes `_site/index.html` with the three lines (control page first, then two more windows; links to both apps and both control pages; "Windows sync inside one browser (simulated network). No server."), and the script exits 1 if any of them is missing.
+
+- [ ] DA-13b. **Design pass** (R11.3)
+  - Done when: both apps import one shared stylesheet; the three story numbers are large; the reclaimed-bytes value highlights for under 1 second when it changes; every label text is unchanged; `shared/` and both apps pass their tests and builds; the scripted browser runs of both apps still pass on a local build. Then the HUMAN looks at it in Edge (not a task the agent can tick).
+
+- [ ] DA-13c. **Claims guard hook and submission-check extension** (R12.2)
+  - Done when: `scripts/check-claims.mjs` and its `node:test` file exist and pass (with at least one passing and one failing sample); `.kiro/hooks/claims-guard.json` runs it on PostFileSave of `.md` files (five hooks in total); `scripts/check-submission.mjs` also checks the README's "Known limitations" section and product.md's category; both scripts pass on the repo, and any real overclaim they found is listed for the human, not silently reworded.
+
+- [ ] DA-13d. **Kiro write-up and demo script drafts** (R12.1)
+  - Done when: `docs/submission/KIRO_WRITEUP.md` (sections: spec-driven vs vibe coding, steering, hooks, property-based tests and mutation checks, scope decisions, MCP, limits) and `docs/submission/DEMO_SCRIPT.md` (timed, under 2:50, real button labels, "stall C BEFORE Stress") exist; every concrete claim cites a file or a commit, or says "NO EVIDENCE"; every number comes from a command run in this repo; `node scripts/check-claims.mjs` passes on them. The human then rewrites them in their own words.
+
+- [ ] DA-13e. **Final fresh-clone check and STATUS update** (R12.1, R12.3)
+  - Run only after the human has done the manual run of both apps on the deployed URLs.
+  - Done when: from a fresh clone, every CI command, `node scripts/quality-gate.mjs`, `node scripts/check-submission.mjs`, `node scripts/check-claims.mjs`, `npm run bench:gc` and `node scripts/assemble-site.mjs` pass; STATUS.md records the commit, the date and the printed counts; no gate was changed to "verified on the deployed URL" by the agent.
 
 ## Spill rule
 

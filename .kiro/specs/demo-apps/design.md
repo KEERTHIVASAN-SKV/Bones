@@ -85,6 +85,14 @@ Every message is a JSON string. Everything received is untrusted: parsed in `try
 
 Reads kernel queries only: `getAllElements()` (tombstones), `getGCStats()` (payloads reclaimed, bytes saved, replicas evicted, frontier), `getMembershipView()`. Labels: `tombstones (structure kept)`, `estimated payload bytes reclaimed` (JSON length, not memory), `stable frontier`, `epoch`, `members`, `evicted`. "Bytes saved" counts payload cleared from **both** the sequence and the operation log (kernel decision D-A).
 
+## Package (DA-13, R11 and R12)
+
+- **Landing page (DA-13a):** `scripts/assemble-site.mjs` writes `_site/index.html`. Three lines go at the top: open a control page first, then the app in two more windows of this browser; the direct links to both apps and both control pages (already listed); windows sync inside one browser (simulated network, no server). The script checks the HTML it wrote and exits 1 if any of the three lines is missing. Plain HTML, no dependency.
+- **Design pass (DA-13b):** CSS and markup only, no behaviour change. One stylesheet, `shared/src/theme.css`, imported by both apps through the alias `@bones/app-kit/theme.css` (a CSS file has no bare imports, so the React rule of "Shared code" does not apply). The panel's `dl` keeps its `dt`/`dd` pairs and its label texts; the three story numbers get a large type size; the reclaimed-bytes value replays a short CSS animation (under 1 second) when it changes, by giving the element a new React `key`.
+- **Claims guard (DA-13c):** `scripts/check-claims.mjs` scans `README.md`, `STATUS.md`, `apps/*/README.md` and `docs/submission/*.md` and exits 1 on a forbidden phrase outside a negation. Its test uses Node's built-in `node:test` (no dependency). A Kiro hook `claims-guard` runs it on PostFileSave of a `.md` file; CI runs it too. `scripts/check-submission.mjs` also fails if the README has no "Known limitations" section or if `.kiro/steering/product.md` contains "BONES track".
+- **Submission drafts (DA-13d):** `docs/submission/KIRO_WRITEUP.md` and `docs/submission/DEMO_SCRIPT.md`. Every concrete claim cites a file or a commit; anything without evidence is marked "NO EVIDENCE". Numbers only from commands run in this repo.
+- **Final check (DA-13e):** a fresh clone runs every CI command, the checks and the benchmark; STATUS.md records the commit, the date and the printed counts. It does not change any gate to "verified on the deployed URL".
+
 ## Deploy
 
 GitHub Pages through GitHub Actions: check out the whole repo (the aliases read `../../kernel`), Node 22, build each app with its own Vite `base` (its sub-path), publish. Verify the exact workflow steps against the current GitHub Pages documentation before relying on them. Each night the demo script runs on the deployed URL.

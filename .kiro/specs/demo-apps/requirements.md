@@ -85,6 +85,16 @@ Status: **done** for the Checklist (`apps/cursed-checklist`, 124 tests, checked 
 1. A benchmark script outside `kernel/src` SHALL report operations, payload bytes held in the sequence and in the log before and after GC, the tombstone count (stated as unchanged) and run time.
 2. THE README SHALL contain only numbers that script printed, and SHALL state the limits plainly.
 
+### R11. Judge experience
+1. A judge who opens the live site once SHALL understand within 30 seconds how to see the demo: open a control page first, then two or more windows of one app, in the same browser.
+2. THE landing page SHALL say that the windows sync inside one browser only (a simulated network, no server), and SHALL link directly to both apps and both control pages.
+3. THE Graveyard panel's story numbers (tombstones, estimated payload bytes reclaimed, stable frontier) SHALL be readable at 125% browser zoom, and a change of the reclaimed bytes SHALL be visible (a short highlight). Both apps SHALL look the same. Label texts SHALL NOT change (tests, scripts and the demo script use them).
+
+### R12. Package
+1. THE README, STATUS.md, the write-up and the demo script SHALL match the repo. A claim SHALL be limited to what a command or a manual run shows, and SHALL say which.
+2. A check SHALL fail when the docs contain a forbidden claim (the list in `.kiro/steering/submission.md`, rule 5) outside a negation, when the README has no "Known limitations" section, or when the steering still names the wrong category.
+3. NOTHING automated SHALL mark a gate, task or checklist item as verified on the deployed URL. Only the human does that, after watching the live site.
+
 ## Out of scope
 
 More app unit tests beyond one smoke test per feature, persistence (IndexedDB), WebRTC, login, rooms, editing or reordering items, history undo and redo (the Whiteboard's Undo only buries a stroke, R8.8), erasing part of a stroke, live in-progress strokes in other windows, shared React components in `shared/` (see the design), drag and drop, Stage 2 structural GC, a third app, extra data types.
