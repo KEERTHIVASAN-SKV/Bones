@@ -11,6 +11,8 @@ jobs:
         working-directory: kernel
       - run: node scripts/quality-gate.mjs
       - run: node scripts/check-submission.mjs
+      - run: node --test scripts/check-claims.test.mjs
+      - run: node scripts/check-claims.mjs
   coordinator:
     runs-on: ubuntu-latest
     steps:

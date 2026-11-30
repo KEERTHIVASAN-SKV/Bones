@@ -48,7 +48,7 @@ Other kernel scripts (run inside `kernel/`): `npm run typecheck`, `npm run build
 | `apps/cursed-checklist/` | Collaborative to-do app with the control page and the Graveyard panel (works; see its README) |
 | `shared/` | The logic both apps use (alias `@bones/app-kit`, no React): transport, wire format, sync, rejoin, the panel's numbers, the coordinator adapter; 211 tests |
 | `coordinator/` | The coordinator's pure decision core (membership, frontier, manual eviction); no standalone service |
-| `scripts/` | Guard scripts used by the hooks and by hand: `check-purity.mjs`, `check-submission.mjs`, `quality-gate.mjs` |
+| `scripts/` | Guard scripts used by the hooks, CI and by hand: `check-purity.mjs`, `check-submission.mjs`, `check-claims.mjs` (with `check-claims.test.mjs`), `quality-gate.mjs`; and `assemble-site.mjs`, which lays out the Pages site |
 | `.kiro/specs/crdt-kernel/` | Requirements, design and task list the code is built from |
 | `.kiro/steering/` | Project context and technical conventions for the Kiro agent |
 | `.kiro/hooks/` | Kiro agent hooks |
@@ -82,19 +82,21 @@ Algorithm numbering follows `.kiro/specs/crdt-kernel/design.md`: 1 insert (RGA t
 
 ## Kiro hooks, and what they do not cover
 
-Four hooks live in `.kiro/hooks/`:
+Five hooks live in `.kiro/hooks/`:
 
 | Hook | Trigger | Does |
 |------|---------|------|
-| `kernel-purity-guard` | File Save, on `kernel/src/**/*.ts` | runs `scripts/check-purity.mjs` |
+| `kernel-purity-guard` | File Save, on `kernel/src/**/*.ts` and `coordinator/src/core.ts` | runs `scripts/check-purity.mjs` |
 | `kernel-quality-gate` | Agent Stop | runs `scripts/quality-gate.mjs --hook` (purity, typecheck, lint, tests) |
 | `submission-check` | Session Start | runs `scripts/check-submission.mjs` |
 | `task-done-bookkeeping` | Post Task Execution | asks the agent to run the gate, tick `tasks.md` only when acceptance criteria are met by passing tests, update `STATUS.md`, and commit |
+| `claims-guard` | File Save, on `*.md` | runs `scripts/check-claims.mjs`: fails when the README, STATUS.md, the app READMEs or `docs/submission/` use a phrase from the list in `.kiro/steering/submission.md` (rule 5) outside a negation |
 
 Limits, stated plainly:
 
 - Per the Kiro documentation, the file-event triggers (File Create, File Save, File Delete) fire when **the agent** changes files. The purity guard therefore protects the agent's edits only; it does not see edits you make by hand in the editor.
-- That gap is covered by CI (`.github/workflows/ci.yml`), which runs the same quality gate and the submission check on every push and pull request.
+- That gap is covered by CI (`.github/workflows/ci.yml`), which runs the same quality gate, the submission check and the claims check on every push and pull request.
+- The claims guard matches phrases, so it catches careless wording, not a claim made in other words.
 - The hooks have not been exercised in a long unattended agent run. Treat them as guard rails, not as proof of correctness.
 
 ## Public API (kernel/src/index.ts)

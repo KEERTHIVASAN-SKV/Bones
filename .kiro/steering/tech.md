@@ -35,7 +35,7 @@
 │   ├── specs/crdt-kernel/           # kernel requirements, design (8 algorithms), tasks (KER-001 to KER-080)
 │   ├── specs/demo-apps/             # the two apps and the coordinator: requirements, design, tasks (DA-*)
 │   ├── steering/                    # product.md, tech.md (this file), submission.md
-│   └── hooks/                       # kernel-purity-guard, kernel-quality-gate, submission-check, task-done-bookkeeping
+│   └── hooks/                       # kernel-purity-guard, kernel-quality-gate, submission-check, task-done-bookkeeping, claims-guard
 ├── kernel/                          # pure CRDT kernel (no DOM, network, storage, clock, randomness)
 │   ├── src/                         # index, types, rga, vv, oplog, buffer, membership, gc, snapshot, crdt, utils, events
 │   ├── tests/                       # 29 test files: unit tests, *.properties.test.ts, support/history.ts
@@ -50,7 +50,7 @@
 │   │   └── src/                     # model, stress, session, controlSession, App, GraveyardPanel, ControlApp
 │   └── graveyard-whiteboard/        # Vite + React: index.html (app) and control.html (coordinator)
 │       └── src/                     # model, scribble, Board, session, controlSession, App, GraveyardPanel, ControlApp
-├── scripts/                         # check-purity, check-submission, quality-gate, assemble-site (Pages)
+├── scripts/                         # check-purity, check-submission, check-claims (+ its node:test file), quality-gate, assemble-site (Pages)
 ├── docs/archive/                    # older status documents, history only
 └── .github/workflows/               # ci.yml (kernel, coordinator, shared, checklist, whiteboard), pages.yml
 ```
@@ -199,5 +199,5 @@ class CRDT<T> {
 
 - **specs/** — `crdt-kernel/`: requirements (numbered sections 1 to 18; 16 is skipped), design (8 algorithms, 18 specified properties), tasks KER-001 to KER-080; `demo-apps/`: the apps, the coordinator and the gates A to E
 - **steering/** — this file (stack and conventions), product.md (framing), submission.md (submission and honest-claims rules)
-- **hooks/** — `kernel-purity-guard` (PostFileSave on kernel/src and coordinator/src/core.ts: `scripts/check-purity.mjs`), `kernel-quality-gate` (Stop: `scripts/quality-gate.mjs --hook`), `submission-check` (SessionStart: `scripts/check-submission.mjs`), `task-done-bookkeeping` (PostTaskExec: asks the agent to run the gate, tick honestly, update STATUS.md and commit)
+- **hooks/** — `kernel-purity-guard` (PostFileSave on kernel/src and coordinator/src/core.ts: `scripts/check-purity.mjs`), `kernel-quality-gate` (Stop: `scripts/quality-gate.mjs --hook`), `submission-check` (SessionStart: `scripts/check-submission.mjs`), `task-done-bookkeeping` (PostTaskExec: asks the agent to run the gate, tick honestly, update STATUS.md and commit), `claims-guard` (PostFileSave on `*.md`: `scripts/check-claims.mjs`)
 - Kiro agent uses all three to guide implementation and catch deviations early

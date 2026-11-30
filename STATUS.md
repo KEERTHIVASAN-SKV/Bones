@@ -168,6 +168,7 @@ Last verified run (2026-11-28): typecheck and lint clean; 116 tests pass (104 on
 | `kernel-quality-gate` | Stop | `node scripts/quality-gate.mjs --hook` (reports a failure on stdout and exits 0; without the flag, manual and CI runs exit 1) |
 | `submission-check` | SessionStart | `node scripts/check-submission.mjs` |
 | `task-done-bookkeeping` | PostTaskExec | asks the agent to run the gate, tick `tasks.md` honestly, update this file, commit |
+| `claims-guard` | PostFileSave on `*.md` | `node scripts/check-claims.mjs` (added Nov 29, DA-13c: a forbidden claim outside a negation in the README, STATUS, the app READMEs or `docs/submission/` fails it; 4 tests in `scripts/check-claims.test.mjs`) |
 
 Coverage limit: per the Kiro docs, file-event hooks (`PostFileSave`) fire on files **the agent** changes, not on your own saves in the editor, so the purity guard protects agent edits only. CI (`.github/workflows/ci.yml`) runs the same gate on every push and covers hand edits.
 

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Claims guard",
+      "trigger": "PostFileSave",
+      "description": "When a Markdown file is saved, fail if README.md, STATUS.md, apps/*/README.md or docs/submission/*.md make a claim the repo cannot show (production-ready, multi-device, persistent, new algorithm, proven and similar) outside a negation (.kiro/steering/submission.md rule 5; demo-apps R12.2).",
+      "matcher": "\\.md$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/check-claims.mjs",
+        "timeout": 20
+      }
+    }
+  ]
+}
