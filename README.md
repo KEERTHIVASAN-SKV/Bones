@@ -203,7 +203,7 @@ type VersionVector = Map<string, number>;   // replicaId -> highest contiguous a
 
 Membership, garbage collection and snapshots (seeded, 150 runs each, in `frontier.properties.test.ts`, `gc.properties.test.ts`, `fencing.properties.test.ts` and `snapshot.properties.test.ts`): 6 frontier-safety, 10 GC-safety, 6 fencing and 6 snapshot-rejoin properties. They check, for example, that GC never changes what is visible, that a payload is reclaimed only when every member has the delete, and that a replica restored from a snapshot converges with one that stayed connected. These are tests, not a proof.
 
-The test suite was also mutation-checked by hand: each guard in the RGA, version-vector rules, op log, buffer, validator and `CRDT` pipeline was removed in turn (about 75 distinct deliberate bugs for that code alone; 278 caught across the kernel and the coordinator, summed from the commit messages), and a test had to fail. Survivors found this way were fixed by adding tests, not by weakening the check.
+The test suite was also mutation-checked by hand: each guard in the RGA, version-vector rules, op log, buffer, validator and `CRDT` pipeline was removed in turn (about 75 distinct deliberate bugs for that code alone; 292 caught across the kernel and the coordinator, summed from the "N mutants caught" counts in the commit messages of the 8 kernel and coordinator commits that state one; an earlier figure of 278 was a mis-sum), and a test had to fail. Survivors found this way were fixed by adding tests, not by weakening the check.
 
 ## Benchmark: what evicting a stalled replica frees
 
