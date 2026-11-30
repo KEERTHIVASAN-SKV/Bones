@@ -30,6 +30,7 @@ const formatVV = (vv: Array<[string, number]>): string =>
 
 export function GraveyardPanel({ crdt, sync }: { crdt: CRDT<Item>; sync: Sync }) {
   const model = usePanel(crdt, sync);
+  const [firstBytes] = useState(model.bytesReclaimed); // no highlight on page load
   const [stressNote, setStressNote] = useState<string | null>(null);
 
   function stress(): void {
@@ -52,15 +53,18 @@ export function GraveyardPanel({ crdt, sync }: { crdt: CRDT<Item>; sync: Sync })
       )}
       <dl>
         <dt>tombstones (structure kept)</dt>
-        <dd>{model.tombstones}</dd>
+        <dd className="story">{model.tombstones}</dd>
         <dt>payloads reclaimed</dt>
         <dd>
           {model.payloadsReclaimed} of {model.tombstones}
         </dd>
         <dt>estimated payload bytes reclaimed</dt>
-        <dd>{model.bytesReclaimed}</dd>
+        {/* a new key remounts the value, which replays the short highlight (theme.css), only once it has changed */}
+        <dd key={model.bytesReclaimed} className={model.bytesReclaimed === firstBytes ? 'story' : 'story flash'}>
+          {model.bytesReclaimed}
+        </dd>
         <dt>stable frontier</dt>
-        <dd>
+        <dd className="story">
           <code>{formatVV(model.frontier)}</code>
         </dd>
         <dt>epoch</dt>

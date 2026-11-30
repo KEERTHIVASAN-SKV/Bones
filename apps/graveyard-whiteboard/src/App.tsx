@@ -129,7 +129,7 @@ export function App() {
             aria-label={`Color ${name}`}
             aria-pressed={color === value}
             onClick={() => setColor(value)}
-            style={{ background: value, width: 28, height: 28, border: color === value ? '3px solid #333' : '1px solid #999', borderRadius: 14, verticalAlign: 'middle' }}
+            style={{ background: value, width: 28, height: 28, border: color === value ? '3px solid #ffffff' : '1px solid #555', borderRadius: 14, verticalAlign: 'middle' }}
           />
         ))}{' '}
         <label>

@@ -23,6 +23,7 @@ export default defineConfig({
       { find: /^@bones\/coordinator$/, replacement: path.resolve(import.meta.dirname, '../../coordinator/src/index.ts') },
       { find: /^@bones\/app-kit$/, replacement: path.resolve(import.meta.dirname, '../../shared/src/index.ts') },
       { find: /^@bones\/app-kit\/testing$/, replacement: path.resolve(import.meta.dirname, '../../shared/src/test-support.ts') },
+      { find: /^@bones\/app-kit\/theme\.css$/, replacement: path.resolve(import.meta.dirname, '../../shared/src/theme.css') },
     ],
   },
   build: {

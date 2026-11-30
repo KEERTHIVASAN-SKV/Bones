@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import '@bones/app-kit/theme.css';
 import { App } from './App';
 
 // No <React.StrictMode>: in development it runs components and effects twice, so a replica or a

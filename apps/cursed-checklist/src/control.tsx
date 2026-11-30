@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import '@bones/app-kit/theme.css';
 import { ControlApp } from './ControlApp';
 import { coordinator } from './controlSession';
 
