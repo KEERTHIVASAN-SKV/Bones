@@ -2,19 +2,19 @@
 
 ## What is Bones?
 
-**Bones** is a specification-driven implementation of a Conflict-Free Replicated Data Type (CRDT) kernel for collaborative applications. It is built for the Kiroween Hackathon (BONES track) and demonstrates how to use the Kiro IDE for spec-driven development.
+**Bones** is a specification-driven implementation of a Conflict-Free Replicated Data Type (CRDT) kernel for collaborative applications. It is built for the Kiroween Hackathon (Skeleton Crew category) and demonstrates how to use the Kiro IDE for spec-driven development.
 
 ## Who It's For
 
 - **Hackers learning CRDT fundamentals** — the kernel is an educational reference implementation
 - **Collaborative app builders** — the two demo apps (Graveyard Whiteboard, Cursed Checklist) show integration patterns
-- **CRDT researchers** — property-based testing with 18 correctness properties verifies the design
+- **CRDT researchers** — seeded property-based tests (fast-check) and hand-run mutation checks test the design (design.md specifies 18 properties; STATUS.md says which are implemented)
 
 ## The Spooky Framing: Graveyard & Exorcism
 
 The project embraces a *graveyard metaphor* for data deletion and membership management:
 
-- **Tombstones** → deleted elements remain as "ghosts" in the structure, supporting undo and structural integrity
+- **Tombstones** → deleted elements remain as "ghosts" in the structure, so later inserts can still anchor on them (there is no un-delete)
 - **Graveyard Panel** → visualizes the ghost population (tombstones, reclaimed payloads, evicted replicas)
 - **Exorcise Action** → operator manually evicts a stalled replica, freeing it from the "graveyard"
 - **Stable Frontier** → operations that have "crossed over" and are safe to reclaim
@@ -34,13 +34,12 @@ This framing makes the underlying systems more intuitive and memorable, turning 
 1. **CRDT Kernel** (pure TS library in `/kernel/src/`) — RGA + VV + GC + Snapshots
 2. **Graveyard Whiteboard** — collaborative drawing app showcasing the graveyard visualization
 3. **Cursed Checklist** — collaborative to-do app with membership status display
-4. **Coordinator Service** — Node.js service for frontier computation and membership coordination
-5. **Spec & Design Docs** — 4 spec files in `.kiro/specs/crdt-kernel/` + 80 implementation tasks
+4. **Coordinator** — a pure decision core (`coordinator/src/core.ts`) for frontier computation and membership, run in the browser by each app's control page (no Node service is built)
+5. **Spec & Design Docs** — `.kiro/specs/crdt-kernel/` (requirements, design, 80 tasks) and `.kiro/specs/demo-apps/` (the two apps and the coordinator)
 
-## Success Criteria
+## Success Criteria (goals; STATUS.md is the record of what is done)
 
-- ✅ All 80 tasks completed before Dec 3, 2026
-- ✅ 18 property-based tests pass (correctness verification)
-- ✅ 2 apps demo sync across tabs/replicas with Graveyard panel
-- ✅ Spec-driven workflow documented via Kiro hooks & steering files
-- ✅ Honest claims (§3.4 of project spec) met; no overreach
+- Two apps that sync across windows of one browser, each with the Graveyard panel and a control page
+- The kernel passes its quality gate (purity, typecheck, lint, tests, including the property tests)
+- The spec-driven workflow is visible in `.kiro/` (specs, steering, hooks)
+- Every claim in the README, the video and the write-up can be shown in the repo (see `submission.md`); not every task in the task lists is done, and STATUS.md says which are open

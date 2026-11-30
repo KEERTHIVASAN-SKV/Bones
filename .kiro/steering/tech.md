@@ -5,90 +5,57 @@
 | Component | Choice | Rationale |
 |-----------|--------|-----------|
 | **Language** | TypeScript 5.x (strict mode) | Type safety for complex distributed algorithms |
-| **Runtime** | Node.js 20+ (for coordinator), browsers (for apps) | Standard for hackathon JS projects |
-| **Package Manager** | npm | Standard; works with Kiro and CI |
-| **Build Tool** | TypeScript compiler (tsc) | Simple, no webpack complexity for this scope |
-| **Test Framework** | Vitest | Fast, modern, excellent Vite integration; ESM native |
-| **Property Testing** | fast-check | Industry standard for PBT in JS |
+| **Runtime** | Node.js 20+ for the kernel and coordinator tests; Node 22.12+ for `shared/` and the apps (Vitest 5); browsers run the apps | CI uses Node 22 for every job |
+| **Package Manager** | npm, one `package.json` and lock file per folder (no workspaces) | Each folder installs and tests on its own; aliases join them |
+| **Build Tool** | `tsc` for the kernel (`kernel/dist`); Vite 8 for the two apps | The kernel is a plain library; the apps need a dev server and a bundle |
+| **Test Framework** | Vitest 2.0.5 (kernel, coordinator), Vitest 5.1.0 (`shared/`, apps) | Pinned; see STATUS.md finding A5 for why the apps use 5.1.0 |
+| **Property Testing** | fast-check 3.19.0 | Seeded property-based tests in `kernel/tests/*.properties.test.ts` |
 | **Assertions** | Vitest `expect()` | Built-in; no extra dependency |
-| **Web Transport** | BroadcastChannel (multi-tab), WebSockets/WebRTC (multi-peer) | Standard browser APIs |
-| **Storage** | IndexedDB (client), file system (coordinator) | Persistent state across page reloads |
-| **UI Framework** | React 18 + TypeScript | Standard for collaborative UIs; matches demo scope |
+| **Web Transport** | BroadcastChannel only: windows of one browser, one origin | The demo is same-browser; see "Not built" |
+| **Storage** | None. `sessionStorage` is used only to carry a Rejoin snapshot across one reload | See "Not built" |
+| **UI Framework** | React 18.3.1 + TypeScript, in each app (not in `shared/`) | A second React copy would break hooks (`shared/README.md`) |
+| **Hosting** | GitHub Pages, built by `.github/workflows/pages.yml` | Static files only; no server |
 
-## Directory Structure
+## Not built (planned in early drafts, not in the repo)
+
+- WebSocket or WebRTC transport, and anything that connects different browsers or devices.
+- Persistence (IndexedDB or files): closing every window loses the document.
+- A Node.js coordinator service: the coordinator core runs in the browser on each app's control page.
+- Stage 2 GC (removing tombstones), and data types other than the RGA sequence.
+- The `kernel/testing/` helpers (deterministic network, arbitraries, fixtures, builders): tests use seeded helpers inside the test files and `kernel/tests/support/history.ts` instead.
+
+## Directory Structure (as it is in the repo)
 
 ```
 /Bones (repo root)
-├── LICENSE                          # MIT license (required by Devpost)
-├── README.md                        # Project overview
-├── .gitignore                       # Never gitignores .kiro/
-├── .kiro/                           # Kiro specs, steering, hooks (required by rules)
-│   ├── specs/crdt-kernel/           # Formal requirements, design, tasks
-│   ├── steering/                    # Tech stack & conventions (this file)
-│   └── hooks/                       # Agent automation (pre-commit, spec validation)
-├── kernel/                          # Pure CRDT kernel (no DOM, network, storage, time)
-│   ├── src/
-│   │   ├── index.ts                 # Public API export
-│   │   ├── types.ts                 # Core interfaces (Operation, Element, OpIdKey, etc.)
-│   │   ├── lamport.ts               # Lamport clock implementation
-│   │   ├── rga.ts                   # Replicated Growable Array
-│   │   ├── vv.ts                    # advanceContiguous + stableFrontier (other VV helpers are in utils.ts)
-│   │   ├── oplog.ts                 # Operation log
-│   │   ├── membership.ts            # Membership & epochs
-│   │   ├── gc.ts                    # Garbage collection
-│   │   ├── snapshot.ts              # Snapshots & rejoin
-│   │   ├── crdt.ts                  # Main CRDT orchestrator
-│   │   ├── utils.ts                 # Deterministic helpers
-│   │   └── events.ts                # Simple event emitter
-│   ├── tests/                       # Unit & property tests
-│   │   ├── lamport.test.ts
-│   │   ├── rga.test.ts
-│   │   ├── vv.test.ts
-│   │   ├── oplog.test.ts
-│   │   ├── membership.test.ts
-│   │   ├── gc.test.ts
-│   │   ├── snapshot.test.ts
-│   │   ├── crdt.test.ts
-│   │   └── properties.test.ts       # 18 PBT properties
-│   ├── testing/                     # Test infrastructure (shared)
-│   │   ├── deterministicNetwork.ts
-│   │   ├── arbitraries.ts           # fast-check generators
-│   │   ├── fixtures.ts              # Multi-replica setup helpers
-│   │   └── builders.ts              # Data builders
-│   ├── tsconfig.json
-│   ├── vitest.config.ts
-│   ├── package.json
-│   └── README.md                    # Kernel-specific docs
+├── LICENSE, README.md, STATUS.md    # MIT licence; overview; the single status document
+├── BONES_PROJECT_SPEC.md            # the project brief
+├── .gitignore                       # never ignores .kiro/
+├── .kiro/
+│   ├── specs/crdt-kernel/           # kernel requirements, design (8 algorithms), tasks (KER-001 to KER-080)
+│   ├── specs/demo-apps/             # the two apps and the coordinator: requirements, design, tasks (DA-*)
+│   ├── steering/                    # product.md, tech.md (this file), submission.md
+│   └── hooks/                       # kernel-purity-guard, kernel-quality-gate, submission-check, task-done-bookkeeping
+├── kernel/                          # pure CRDT kernel (no DOM, network, storage, clock, randomness)
+│   ├── src/                         # index, types, rga, vv, oplog, buffer, membership, gc, snapshot, crdt, utils, events
+│   ├── tests/                       # 29 test files: unit tests, *.properties.test.ts, support/history.ts
+│   └── scripts/bench-gc.mjs         # the GC benchmark (reads kernel/dist; `npm run bench:gc`)
+├── coordinator/                     # pure decision core: membership, frontier, manual two-phase eviction
+│   ├── src/core.ts, src/index.ts
+│   └── tests/                       # core, eviction, integration and the whole-stack chaos test
+├── shared/                          # @bones/app-kit: the apps' logic, no React (transport, protocol, sync,
+│   └── src/                         #   rejoin, rejoinSession, panel model, coordinatorAdapter, replica, test-support)
 ├── apps/
-│   ├── graveyard-whiteboard/        # Drawing app with Graveyard panel
-│   │   ├── src/
-│   │   │   ├── index.tsx
-│   │   │   ├── components/
-│   │   │   │   ├── Canvas.tsx
-│   │   │   │   ├── GraveyardPanel.tsx
-│   │   │   │   └── MembershipStatus.tsx
-│   │   │   └── App.tsx
-│   │   ├── package.json
-│   │   └── README.md
-│   └── cursed-checklist/            # To-do app with Graveyard panel
-│       ├── src/
-│       │   ├── index.tsx
-│       │   ├── components/
-│       │   │   ├── TodoList.tsx
-│       │   │   ├── GraveyardPanel.tsx
-│       │   │   └── MembershipStatus.tsx
-│       │   └── App.tsx
-│       ├── package.json
-│       └── README.md
-├── coordinator/                     # Node.js coordinator service (optional for demo)
-│   ├── src/
-│   │   ├── index.ts
-│   │   ├── coordinator.ts           # Frontier computation, membership
-│   │   └── storage.ts               # Simple file-based state
-│   ├── package.json
-│   └── README.md
-└── package.json                     # Root workspace (if using npm workspaces)
+│   ├── cursed-checklist/            # Vite + React: index.html (app) and control.html (coordinator)
+│   │   └── src/                     # model, stress, session, controlSession, App, GraveyardPanel, ControlApp
+│   └── graveyard-whiteboard/        # Vite + React: index.html (app) and control.html (coordinator)
+│       └── src/                     # model, scribble, Board, session, controlSession, App, GraveyardPanel, ControlApp
+├── scripts/                         # check-purity, check-submission, quality-gate, assemble-site (Pages)
+├── docs/archive/                    # older status documents, history only
+└── .github/workflows/               # ci.yml (kernel, coordinator, shared, checklist, whiteboard), pages.yml
 ```
+
+There is no root `package.json`: each folder has its own. The apps, `shared/` and the coordinator import the kernel (and each other) from source through aliases in `vite.config.ts`, `vitest.config.ts` and `tsconfig.json` paths (`@bones/kernel`, `@bones/coordinator`, `@bones/app-kit`).
 
 ## Code Style & Conventions
 
@@ -96,7 +63,7 @@
 
 - **Op IDs** — use canonical string format: `` `${replicaId}:${seq}` `` everywhere (type: `OpIdKey`)
   - Never convert to/from objects; use strings directly for Map keys, Set members, serialization
-- **Replica IDs** — strings (UUIDs or human-readable names like `"replica-1"`)
+- **Replica IDs** — strings of letters, digits, `_`, `.` and `-` (never `:`, which separates the seq in an Op ID), in the form `site.incarnation`; the apps use `tab-<8 hex>.0`, and a rejoining tab takes the next incarnation (`.1`); see `isValidReplicaId` in `kernel/src/utils.ts`
 - **Lamport timestamps** — numbers, monotonically increasing per replica
 - **Sequences** — numbers, contiguous from 1 upward per replica
 
@@ -150,7 +117,7 @@ The RGA is a **tree**: each element is a child of its `anchor` (or of HEAD). The
 - A local insert has the highest Lamport value the replica has seen, so it becomes the first child of its anchor and lands **immediately after** the anchor (this is what makes "insert at visible index k lands at k" hold, Requirement 1.8).
 - An element's whole subtree stays contiguous. A concurrent sibling is never placed inside another sibling's subtree.
 - Traversal must be iterative (explicit stack), not recursive: typing a long string creates a chain as deep as the string.
-- This matches the standard RGA rule in requirements.md §1.3. An earlier draft of design.md scanned oldest-first; that ordering puts a middle insert after its anchor's existing children and was removed (see SPEC_REVIEW_FIXES_APPLIED.md, "Correctness cases").
+- This matches the standard RGA rule in requirements.md §1.3. An earlier draft of design.md scanned oldest-first; that ordering puts a middle insert after its anchor's existing children and was removed (see docs/archive/SPEC_REVIEW_FIXES_APPLIED.md, "Correctness cases").
 
 ### Type Mapping (design.md drafts → `kernel/src/types.ts`)
 
@@ -217,7 +184,7 @@ class CRDT<T> {
 
 - **Unit tests** use inline seeding: `fc.seed(12345)` passed to property generators
 - **Deterministic network** uses seeded RNG for message ordering
-- **Each PBT property** runs ≥100 iterations; shrinking must produce minimal examples
+- **Each PBT property** runs ≥100 iterations (most run 150); shrinking must produce minimal examples. Today: 47 property tests (`fc.assert`) in the six `kernel/tests/*.properties.test.ts` files and 13 more inside unit-test files; design.md specifies 18 properties, and STATUS.md (S4) records how they were collapsed
 - **No flaky timeouts** — use deterministic clock or condition checks instead
 
 ## Code Quality Gates
@@ -230,7 +197,7 @@ class CRDT<T> {
 
 ## How Kiro Specs & Steering Work Here
 
-- **specs/** — formal requirements (14 reqs), detailed design (8 algorithms), 80 implementation tasks
-- **steering/** — this file (tech stack) + product.md (framing) + conventions.md (code style)
-- **hooks/** — automation: pre-commit spec validation, post-task-complete notifications
+- **specs/** — `crdt-kernel/`: requirements (numbered sections 1 to 18; 16 is skipped), design (8 algorithms, 18 specified properties), tasks KER-001 to KER-080; `demo-apps/`: the apps, the coordinator and the gates A to E
+- **steering/** — this file (stack and conventions), product.md (framing), submission.md (submission and honest-claims rules)
+- **hooks/** — `kernel-purity-guard` (PostFileSave on kernel/src and coordinator/src/core.ts: `scripts/check-purity.mjs`), `kernel-quality-gate` (Stop: `scripts/quality-gate.mjs --hook`), `submission-check` (SessionStart: `scripts/check-submission.mjs`), `task-done-bookkeeping` (PostTaskExec: asks the agent to run the gate, tick honestly, update STATUS.md and commit)
 - Kiro agent uses all three to guide implementation and catch deviations early
