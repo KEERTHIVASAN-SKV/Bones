@@ -26,7 +26,7 @@
 
 **A controlled comparison with vibe coding:** NO EVIDENCE. The repo has no part built both ways, so it cannot compare them; the examples above only show where the spec changed the result.
 
-**Which tasks ran through Kiro's spec-task flow and which were written in chat or by hand:** NO EVIDENCE in the repo. Git records one author for every commit (77 when this draft was written; `git log --format="%an"`) and does not record which tool wrote the code. The human must fill this in.
+**Which tasks ran through Kiro's spec-task flow and which were written in chat or by hand:** NO EVIDENCE in the repo. Git records one author for every commit (87 commits up to `60282a6` on 2026-12-01, from `git rev-list --count HEAD`; the author from `git log --format="%an"`) and does not record which tool wrote the code. The human must fill this in.
 
 ## 2. Steering
 
@@ -102,4 +102,4 @@ No MCP server was used in this repo.
 | 47 + 13 property tests | counting `fc.assert(` in `kernel/tests/*.test.ts` |
 | mutants 292 and 415 | summing "N mutants caught" in `git log --format=%B` |
 | benchmark figures | `cd kernel && npm run bench:gc` |
-| 77 commits (before this draft), one author | `git rev-list --count HEAD`, `git log --format="%an"` |
+| 87 commits up to `60282a6` (2026-12-01), one author | `git rev-list --count HEAD`, `git log --format="%an"` |

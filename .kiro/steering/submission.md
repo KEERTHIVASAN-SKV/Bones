@@ -4,7 +4,7 @@ inclusion: always
 
 # Submission Rules (Kiroween 2026, Skeleton Crew)
 
-These rules apply to every change in this repo until the project is submitted on Dec 3, 2026.
+These rules apply to every change in this repo until the project is submitted (own target: Dec 3, 2026; official deadline: Dec 4, 2026, 2:00 PM PT).
 
 1. **Two separate apps.** The Skeleton Crew category needs two separate application folders under `apps/` (`apps/cursed-checklist` and `apps/graveyard-whiteboard`). Never merge them, rename them or remove one. `node scripts/check-submission.mjs` checks this.
 2. **`.kiro/` is part of the submission.** Never add `.kiro` (or anything that matches it) to `.gitignore`.
