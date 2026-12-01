@@ -193,3 +193,18 @@ section[aria-label='Graveyard'] dd.flash {
     animation: none;
   }
 }
+
+/*
+ * Narrow windows (the demo puts two or three windows side by side). Below this width the panel's
+ * value column is too narrow for a replica ID, so each label goes above its value.
+ */
+@media (max-width: 36em) {
+  section[aria-label='Graveyard'] dl {
+    grid-template-columns: 1fr;
+    row-gap: 0.15em;
+  }
+
+  section[aria-label='Graveyard'] dd {
+    margin-bottom: 0.6em;
+  }
+}
