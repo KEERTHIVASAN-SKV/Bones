@@ -1,5 +1,7 @@
 # Bones
 
+In a collaborative app, a deleted item cannot be cleaned up until every replica has seen the delete, so one stalled replica blocks that cleanup for as long as it stays silent. Bones shows this in two demo apps: stall one window, and nothing is reclaimed. Evict the stalled replica from the control page, and the payloads of the deleted items are reclaimed while their tombstones (the structure) stay.
+
 A small, educational CRDT kernel: a Replicated Growable Array (RGA) with version vectors, membership and fencing, and tombstone reclamation, plus two demo apps. Built for the Kiroween 2026 hackathon (Skeleton Crew category) with spec-driven development in Kiro.
 
 **Live demo:** <https://keerthivasan-skv.github.io/Bones/>. The Cursed Checklist is at [`/cursed-checklist/`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/) and its control page (the coordinator) at [`/cursed-checklist/control.html`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/control.html). The Graveyard Whiteboard is at [`/graveyard-whiteboard/`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/), with its own control page at [`/graveyard-whiteboard/control.html`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/control.html). For either app, open the control page in one window and the app in two more windows of the same browser (tabs sync through `BroadcastChannel`, so other browsers and devices are not connected). Without the control page open, nothing is reclaimed, and the app's panel says so.
