@@ -18,7 +18,7 @@ Not tested yet: a second browser (Chrome or Firefox). Deployed build commit for 
 
 Fresh-clone check of `12a3ebe` (2026-11-29; every job in `ci.yml` and the build half of `pages.yml`, from a clean `git clone` with `npm ci`): kernel quality gate and submission check pass; coordinator typecheck, lint and 116 tests; `shared` typecheck and 211 tests; Checklist 8 tests and Whiteboard 5 tests, each built plain and with its Pages `BASE_PATH`; `assemble-site` lays out both apps (12 files); `npm audit` reports 0 vulnerabilities in `shared` and both apps; `npm run bench:gc` builds and passes all nine checks. Total 1,042 tests (702 + 116 + 211 + 8 + 5). Not yet run on GitHub: the commits after `3281b83` are local until pushed.
 
-Earlier fresh-clone check of `ed749ee` (2026-11-28; the three CI jobs, run from a clean `git clone` with `npm ci`, so nothing from the working tree can hide a problem): kernel quality gate passes; coordinator typecheck, lint and 116 tests pass; app 219 tests, build and `npm audit` (0 vulnerabilities) pass; submission check passes. On GitHub, `ci` and `pages` both succeeded on `3281b83`.
+Earlier fresh-clone check of `ed749ee` (2026-11-28; the three CI jobs, run from a clean `git clone` with `npm ci`, so nothing from the working tree can hide a problem): kernel quality gate passes; coordinator typecheck, lint and 116 tests pass; app 219 tests (all in the Checklist at that commit; DA-11 later moved 211 of them to `shared/`), build and `npm audit` (0 vulnerabilities) pass; submission check passes. On GitHub, `ci` and `pages` both succeeded on `3281b83`.
 
 This is the only status document. Older ones are in `docs/archive/` and are historical.
 
