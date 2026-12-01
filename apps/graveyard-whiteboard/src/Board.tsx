@@ -33,6 +33,8 @@ interface BoardProps {
   width: number;
   /** A gesture ended: the finished stroke, already downsampled. */
   onStroke(stroke: Stroke): void;
+  /** The id of the element that sums up the board in text; screen readers read it as the canvas's description. */
+  describedBy?: string;
 }
 
 /**
@@ -41,7 +43,7 @@ interface BoardProps {
  * released (R8.4). Pointer capture keeps a gesture going when the pointer leaves the canvas, and
  * `touch-action: none` stops a finger from scrolling the page instead of drawing.
  */
-export function Board({ strokes, color, width, onStroke }: BoardProps) {
+export function Board({ strokes, color, width, onStroke, describedBy }: BoardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const current = useRef<Point[] | null>(null);
   const latest = useRef({ strokes, color, width });
@@ -112,6 +114,7 @@ export function Board({ strokes, color, width, onStroke }: BoardProps) {
     <canvas
       ref={canvasRef}
       aria-label="Drawing board"
+      aria-describedby={describedBy}
       style={{ width: 'min(100%, 640px)', aspectRatio: '1 / 1', display: 'block', touchAction: 'none', borderRadius: 8, cursor: 'crosshair' }}
       onPointerDown={down}
       onPointerMove={move}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { getSessionStore, REJOIN_TIMEOUT_MS, unacceptedEdits } from '@bones/app-kit';
 import type { RejoinStatus } from '@bones/app-kit';
 import { Board } from './Board';
@@ -60,6 +60,7 @@ export function App() {
   const [width, setWidth] = useState(4);
   const [notice, setNotice] = useState<string | null>(null);
   const [rejoinNote, setRejoinNote] = useState<string | null>(null);
+  const summaryId = useId();
 
   // A snapshot arrived: keep it for the next page load and reload (the replica is not swapped under the running page).
   useEffect(() => {
@@ -146,9 +147,16 @@ export function App() {
           Undo (bury my last stroke)
         </button>
       </p>
-      <Board strokes={strokes} color={color} width={width} onStroke={(stroke: Stroke) => guarded(() => void addStroke(crdt, sync, stroke))} />
+      <Board
+        strokes={strokes}
+        color={color}
+        width={width}
+        onStroke={(stroke: Stroke) => guarded(() => void addStroke(crdt, sync, stroke))}
+        describedBy={summaryId}
+      />
       <p>
-        <span>strokes on the board: {strokes.length}</span>
+        {/* the canvas's text summary (its aria-describedby): the same visible strokes the board draws */}
+        <span id={summaryId}>strokes on the board: {strokes.length}</span>
         {strokes.length === 0 && ' (draw with the mouse or a finger; open this page in a second window to watch them sync)'}
       </p>
       <GraveyardPanel crdt={crdt} sync={sync} />
