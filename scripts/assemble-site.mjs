@@ -57,6 +57,7 @@ const items = built
 // one window alone looks idle. Line 2 is the list of links below.
 const HOW_TO = 'Open a control page first, then open the app in two more windows of this browser.';
 const SCOPE = 'Windows sync inside one browser (simulated network). No server.';
+const PRIVATE = 'Use normal windows of the same browser; a private window cannot talk to a normal one.';
 
 const html = `<!doctype html>
 <html lang="en">
@@ -72,6 +73,7 @@ const html = `<!doctype html>
 ${items}
     </ul>
     <p><strong>${escapeHtml(SCOPE)}</strong></p>
+    <p>${escapeHtml(PRIVATE)}</p>
     <p>An educational CRDT kernel with a garbage-collection demo. It is not production-ready and does not replace Yjs, Automerge or Loro.</p>
   </body>
 </html>
@@ -83,6 +85,7 @@ const written = readFileSync(join(out, 'index.html'), 'utf8');
 const missing = [];
 if (!written.includes(escapeHtml(HOW_TO))) missing.push('line 1 (open a control page first)');
 if (!written.includes(escapeHtml(SCOPE))) missing.push('line 3 (one browser, no server)');
+if (!written.includes(escapeHtml(PRIVATE))) missing.push('the private-window sentence');
 for (const name of built) {
   if (!written.includes(`href="${encodeURI(name)}/"`)) missing.push(`line 2: the link to ${name}`);
   if (existsSync(join(out, name, 'control.html')) && !written.includes(`href="${encodeURI(name)}/control.html"`)) {
