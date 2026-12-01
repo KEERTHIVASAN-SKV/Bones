@@ -2,7 +2,7 @@
 
 A small, educational CRDT kernel: a Replicated Growable Array (RGA) with version vectors, membership and fencing, and tombstone reclamation, plus two demo apps. Built for the Kiroween 2026 hackathon (Skeleton Crew category) with spec-driven development in Kiro.
 
-**Live demo:** <https://keerthivasan-skv.github.io/Bones/>. The Cursed Checklist is at [`/cursed-checklist/`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/) and its control page (the coordinator) at [`/cursed-checklist/control.html`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/control.html). The Graveyard Whiteboard is at [`/graveyard-whiteboard/`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/), with its own control page at [`/graveyard-whiteboard/control.html`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/control.html) (on the live site once this commit is pushed and the Pages workflow has run). For either app, open the control page in one window and the app in two more windows of the same browser (tabs sync through `BroadcastChannel`, so other browsers and devices are not connected). Without the control page open, nothing is reclaimed, and the app's panel says so.
+**Live demo:** <https://keerthivasan-skv.github.io/Bones/>. The Cursed Checklist is at [`/cursed-checklist/`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/) and its control page (the coordinator) at [`/cursed-checklist/control.html`](https://keerthivasan-skv.github.io/Bones/cursed-checklist/control.html). The Graveyard Whiteboard is at [`/graveyard-whiteboard/`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/), with its own control page at [`/graveyard-whiteboard/control.html`](https://keerthivasan-skv.github.io/Bones/graveyard-whiteboard/control.html). For either app, open the control page in one window and the app in two more windows of the same browser (tabs sync through `BroadcastChannel`, so other browsers and devices are not connected). Without the control page open, nothing is reclaimed, and the app's panel says so.
 
 ## Status
 
@@ -19,10 +19,10 @@ Last verified numbers (tests, coverage) are in [STATUS.md](STATUS.md). Summary:
 | Kernel eviction prepare phase (`holdAuthor`), snapshots and rejoin as a new incarnation (KER-027 to KER-033) | done, tested, mutation-checked |
 | Gate A property tests: frontier safety, GC safety including the redacted log, fencing, snapshot rejoin (22 + 6 properties) | done, seeded |
 | `coordinator/` | the pure decision core (membership, frontier, manual two-phase eviction) is built and tested (116 tests, including a whole-stack test that runs real replicas and the core over a lossy network with a stalled replica and an eviction); it runs in the browser on the Checklist's control page. No Node service |
-| `apps/cursed-checklist` | works: sync across tabs, the control page (Exorcise), the Graveyard panel, Stall and Stress buttons, and a **Rejoin** button for an exorcised tab (219 tests). The demo script D1 to D6, including two Rejoin cycles, passed on the deployed site in real Edge, driven by a script. Live at the URL above |
-| `apps/graveyard-whiteboard` | works: live drawing (one operation per stroke), Undo (buries your newest stroke), Scribble and Bury all, the same control page, Graveyard panel, Stall and Rejoin (5 tests here; the shared logic is tested in `shared/`). The whole demo passed 36 of 36 checks in real Edge, driven by a script, on a local build of the Pages artifact. Not yet checked on the deployed URL |
+| `apps/cursed-checklist` | works: sync across tabs, the control page (Exorcise), the Graveyard panel, Stall and Stress buttons, and a **Rejoin** button for an exorcised tab (219 tests). The demo script D1 to D6, including two Rejoin cycles, passed on the deployed site in real Edge, driven by a script. Live at the URL above. Author-verified on the deployed URL in Edge on 2026-11-30; second browser not yet tested |
+| `apps/graveyard-whiteboard` | works: live drawing (one operation per stroke), Undo (buries your newest stroke), Scribble and Bury all, the same control page, Graveyard panel, Stall and Rejoin (5 tests here; the shared logic is tested in `shared/`). The whole demo passed 36 of 36 checks in real Edge, driven by a script, on a local build of the Pages artifact. Author-verified on the deployed URL in Edge on 2026-11-30; second browser not yet tested |
 
-Replicas exchange operations and converge, a stalled replica holds back garbage collection, a manual eviction lets it move, the evicted replica's later edits are refused, and a returning replica rejoins from a snapshot under a new ID (see the examples below). What is NOT done yet: the Whiteboard on the deployed URL, the design pass, the demo video and the write-up. Numbers are in [STATUS.md](STATUS.md).
+Replicas exchange operations and converge, a stalled replica holds back garbage collection, a manual eviction lets it move, the evicted replica's later edits are refused, and a returning replica rejoins from a snapshot under a new ID (see the examples below). What is NOT done yet: a second-browser check, the author's look at the design pass, the demo video and the write-up. Numbers are in [STATUS.md](STATUS.md).
 
 ## Run it
 
@@ -203,7 +203,27 @@ type VersionVector = Map<string, number>;   // replicaId -> highest contiguous a
 
 Membership, garbage collection and snapshots (seeded, 150 runs each, in `frontier.properties.test.ts`, `gc.properties.test.ts`, `fencing.properties.test.ts` and `snapshot.properties.test.ts`): 6 frontier-safety, 10 GC-safety, 6 fencing and 6 snapshot-rejoin properties. They check, for example, that GC never changes what is visible, that a payload is reclaimed only when every member has the delete, and that a replica restored from a snapshot converges with one that stayed connected. These are tests, not a proof.
 
-The test suite was also mutation-checked by hand: each guard in the RGA, version-vector rules, op log, buffer, validator and `CRDT` pipeline was removed in turn (about 75 distinct deliberate bugs for that code alone; 292 caught across the kernel and the coordinator, summed from the "N mutants caught" counts in the commit messages of the 8 kernel and coordinator commits that state one; an earlier figure of 278 was a mis-sum), and a test had to fail. Survivors found this way were fixed by adding tests, not by weakening the check.
+The test suite was also mutation-checked by hand: each guard in the RGA, version-vector rules, op log, buffer, validator and `CRDT` pipeline was removed in turn (about 75 distinct deliberate bugs for that code alone), and a test had to fail. Survivors found this way were fixed by adding tests, not by weakening the check.
+
+Every commit whose message states "N mutants caught" (`git log`), oldest first:
+
+| Commit | Area | Stated in the message |
+|--------|------|-----------------------|
+| `121e2ee` | kernel | 20 mutants caught |
+| `32babdf` | kernel | 42 mutants caught |
+| `61a7862` | kernel | 36 mutants caught |
+| `ef24e8f` | kernel | 38 + 8 mutants caught |
+| `9ce9bd2` | kernel | 21 of 22 mutants caught by the property tests alone (the 22nd by a unit test, STATUS.md, "Gate A property tests") |
+| `ec91c6a` | kernel | 19 mutants caught |
+| `9d10771` | coordinator | 45 mutants caught |
+| `19a01ca` | app | 42 + 2 mutants caught |
+| `4114b56` | app | 22 mutants caught |
+| `de391e2` | app | 20 mutants caught |
+| `b7c6bbf` | kernel | 62 mutants caught |
+| `c1bd7ed` | app | 35 mutants caught |
+| `ca22c6a` | app | 2 mutants caught |
+
+Kernel and coordinator: 20 + 42 + 36 + 38 + 8 + 22 + 19 + 45 + 62 = 292 mutants caught, in the 8 commits `121e2ee`, `32babdf`, `61a7862`, `ef24e8f`, `9ce9bd2`, `ec91c6a`, `9d10771` and `b7c6bbf` (counting 22 for `9ce9bd2`). These are the counts the messages state; they are not re-run here.
 
 ## Benchmark: what evicting a stalled replica frees
 

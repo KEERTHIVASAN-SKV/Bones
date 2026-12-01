@@ -88,7 +88,7 @@ No MCP server was used in this repo.
 - Same browser only. Windows sync through `BroadcastChannel`; other browsers and devices are not connected (README, "Known limitations").
 - No persistence. Closing every window loses the document (`.kiro/steering/tech.md`, "Not built").
 - The Whiteboard has 5 tests of its own (`apps/graveyard-whiteboard/src/model.test.ts`). The logic it shares with the Checklist is tested in `shared/` (211 tests).
-- The browser runs of the demo were scripted and headless, and the scripts are not in the repo. A manual run on the deployed URL is recorded only by the human (STATUS.md, "Gates").
+- The scripted browser runs of the demo were headless, and the scripts are not in the repo. The author checked both apps by hand on the deployed URL in Edge on 2026-11-30 (STATUS.md, "Gates"); a second browser is not tested yet.
 
 ## Commands behind the numbers (run 2026-11-30)
 

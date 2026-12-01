@@ -54,7 +54,7 @@ Decision filter before starting anything: does it appear in the demo script, a p
 
 - [x] DA-8. **Early deploy** (all steps; R9; Gate B)
   - Done and live at `https://keerthivasan-skv.github.io/Bones/` (app at `/cursed-checklist/`, control page at `/cursed-checklist/control.html`). `.github/workflows/pages.yml` (steps checked against the current GitHub Pages documentation: `configure-pages@v5`, `upload-pages-artifact@v4`, `deploy-pages@v4`, `pages: write` and `id-token: write` on the deploy job, the `github-pages` environment), `scripts/assemble-site.mjs` (one folder per built app plus a landing page; fails if nothing was built), and a validated `BASE_PATH` for the Vite `base`. The GitHub Actions API shows `pages` and `ci` completed with `success` on `main` at `b7c6bbf` (2026-11-27).
-  - Gate B evidence, 2026-11-28: the whole demo D1 to D5 was run against the deployed URL in Microsoft Edge (Chromium), driven by a script (headless, not a person watching windows): 21 of 21 checks passed. A manual run in three real windows is still to do for the video.
+  - Gate B evidence, 2026-11-28: the whole demo D1 to D5 was run against the deployed URL in Microsoft Edge (Chromium), driven by a script (headless, not a person watching windows): 21 of 21 checks passed. The author's manual run in Edge on 2026-11-30 is recorded in STATUS.md (Gates).
   - Dependencies: DA-1.
 
 - [x] DA-9. **Snapshot and Rejoin** (D6; R7; Gate C)
@@ -78,12 +78,13 @@ Decision filter before starting anything: does it appear in the demo script, a p
   - Timebox 2 hours; revert and copy if still red after 30 minutes of fixing (and say so in the README).
   - Dependencies: DA-5, DA-6, DA-9.
 
-- [ ] DA-12. **Graveyard Whiteboard** (R8; Gate D; design "Whiteboard")
+- [x] DA-12. **Graveyard Whiteboard** (R8; Gate D; design "Whiteboard")
   - `src/model.ts` (`Stroke`, `isStroke`, downsampling), a canvas view with pointer capture, Undo (bury the newest own stroke), Scribble then Bury all, Stall, the copied panel and control page, the Rejoin banner.
   - Wiring: channel `bones-whiteboard`, key `bones-whiteboard-rejoin`, `BASE_PATH` `/<repo>/graveyard-whiteboard/`, a CI job, build and test steps in `pages.yml`.
   - Tests: `isStroke` (valid and each invalid case), downsampling (cap and dot), one Undo smoke test.
   - Done when (Gate D): on the deployed URL, two windows draw live, Scribble moves the panel's numbers, stall then exorcise reclaims, Rejoin works.
-  - Built (2026-11-29), box stays unticked until the deployed URL passes: 5 tests; real Edge on a local build of the Pages artifact 36 of 36 (see STATUS, Gate D); `ci.yml` and `pages.yml` wired.
+  - Built (2026-11-29): 5 tests; real Edge on a local build of the Pages artifact 36 of 36 (see STATUS, Gate D); `ci.yml` and `pages.yml` wired.
+  - Ticked on the author's instruction, after the author's manual check on the deployed URL in Edge on 2026-11-30: drawing synced between windows; strokes and dots; Undo; Stall with the others still drawing and burying; no reclamation while stalled; Exorcise reclaiming payloads with the tombstones kept; the exorcised tab refused; Rejoin under a new ID, then syncing and drawing worked. Scribble is not named in the author's report. Second browser not yet tested.
   - Dependencies: DA-11.
 
 - [x] DA-10b. **Second benchmark scenario** (D7; R10)
