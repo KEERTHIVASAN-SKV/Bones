@@ -17,7 +17,7 @@ Last verified numbers (tests, coverage) are in [STATUS.md](STATUS.md). Summary:
 | Kernel membership, epochs and fencing by author and cutoff (KER-018 to KER-022) | done, 108 tests, mutation-checked |
 | Kernel stable frontier, Stage 1 GC (payloads only; the tombstones stay) and the operation-log redaction that makes the freed memory real (KER-023 to KER-026) | done, tested, mutation-checked |
 | Kernel eviction prepare phase (`holdAuthor`), snapshots and rejoin as a new incarnation (KER-027 to KER-033) | done, tested, mutation-checked |
-| Gate A property tests: frontier safety, GC safety including the redacted log, fencing, snapshot rejoin (22 + 6 properties) | done, seeded |
+| Gate A property tests: frontier safety, GC safety including the redacted log, fencing, snapshot rejoin (6 + 10 + 7 + 6 = 29 fast-check assertions in four files; see "Property tests") | done, seeded |
 | `coordinator/` | the pure decision core (membership, frontier, manual two-phase eviction) is built and tested (116 tests, including a whole-stack test that runs real replicas and the core over a lossy network with a stalled replica and an eviction); it runs in the browser on the Checklist's control page. No Node service |
 | `apps/cursed-checklist` | works: sync across tabs, the control page (Exorcise), the Graveyard panel, Stall and Stress buttons, and a **Rejoin** button for an exorcised tab (219 tests). The demo script D1 to D6, including two Rejoin cycles, passed on the deployed site in real Edge, driven by a script. Live at the URL above. Author-verified on the deployed URL in Edge on 2026-11-30; second browser not yet tested |
 | `apps/graveyard-whiteboard` | works: live drawing (one operation per stroke), Undo (buries your newest stroke), Scribble and Bury all, the same control page, Graveyard panel, Stall and Rejoin (5 tests here; the shared logic is tested in `shared/`). The whole demo passed 36 of 36 checks in real Edge, driven by a script, on a local build of the Pages artifact. Author-verified on the deployed URL in Edge on 2026-11-30; second browser not yet tested |
@@ -61,7 +61,7 @@ Other kernel scripts (run inside `kernel/`): `npm run typecheck`, `npm run build
 Allowed claims, from the project spec (section 3.4):
 
 - A small, educational CRDT kernel.
-- The kernel is tested with seeded property-based tests (fast-check) and hand-run mutation checks. `design.md` specifies 18 properties; eight property groups are implemented (see STATUS.md for which ones and why the rest were collapsed).
+- The kernel is tested with seeded property-based tests (fast-check) and hand-run mutation checks. `design.md` specifies 18 properties; eight property groups are implemented, as 60 seeded fast-check assertions (see "Property tests" below, and STATUS.md for which groups and why the rest were collapsed).
 - It aims to make tombstone reclamation, membership and fencing visible (the Graveyard panel in the apps).
 - It uses a small coordinator for membership and compaction authorization; edits are peer-to-peer. (Built as a pure core that runs on the Checklist's control page; there is no standalone service.)
 - Evicted peers must rejoin from a snapshot, as a new replica. (Built in the kernel, and in the Cursed Checklist as the Rejoin button: a surviving tab sends a snapshot, the exorcised tab validates it and restarts as the next incarnation of its ID, for example `tab-1a2b3c4d.0` to `tab-1a2b3c4d.1`. The edits it made after its cutoff are discarded.)
@@ -182,7 +182,28 @@ type VersionVector = Map<string, number>;   // replicaId -> highest contiguous a
 
 ## Property tests
 
-18 correctness properties are specified in `design.md`. Implemented so far (all seeded, 150 to 200 runs each). RGA:
+Three different counts, taken from the code (the `fc.assert` calls in `kernel/tests`; nothing else in the repo uses fast-check):
+
+- **Specified:** `design.md` specifies 18 correctness properties. On Nov 26 the plan collapsed them to 8 groups (STATUS.md, "S4 scope collapse").
+- **Implemented:** 60 fast-check assertions (`fc.assert`), every one with seed 12345: 47 in the six `*.properties.test.ts` files and 13 inside four unit-test files.
+- **Runs:** the `numRuns` each assertion sets in its test file:
+
+| File | `fc.assert` calls | `numRuns` |
+|------|-------------------|-----------|
+| `rga.properties.test.ts` | 6 | 200 each |
+| `crdt.properties.test.ts` | 12 | 150 for 11; 80 for one (VV contiguity, "Property 6") |
+| `frontier.properties.test.ts` | 6 | 150 each |
+| `gc.properties.test.ts` | 10 | 150 each |
+| `fencing.properties.test.ts` | 7 | 150 each |
+| `snapshot.properties.test.ts` | 6 | 150 each |
+| `vv.test.ts` | 9 | 200 for 8; 500 for one (transitivity) |
+| `setup.test.ts` | 2 | 100 each (they check the fast-check setup itself) |
+| `oplog.test.ts` | 1 | 200 |
+| `utils.test.ts` | 1 | 100 |
+
+`setup.test.ts` also draws 20 values with `fc.sample` to check that a seed repeats; that is not an assertion. Elsewhere in the docs, "29 files" is the number of test files in `kernel/tests` and 702 the number of tests in them.
+
+What the property files check. RGA:
 
 - Convergence: any causal delivery order gives the identical sequence.
 - Idempotence: re-applying operations changes nothing.
@@ -201,7 +222,7 @@ type VersionVector = Map<string, number>;   // replicaId -> highest contiguous a
 - A local insert at visible index k lands at index k after convergence, on both replicas (this fails without Lamport-clock absorption).
 - Catch-up: repeating the `opsSince` exchange converges two or three replicas (and a late joiner), whatever order the catch-up operations arrive in.
 
-Membership, garbage collection and snapshots (seeded, 150 runs each, in `frontier.properties.test.ts`, `gc.properties.test.ts`, `fencing.properties.test.ts` and `snapshot.properties.test.ts`): 6 frontier-safety, 10 GC-safety, 6 fencing and 6 snapshot-rejoin properties. They check, for example, that GC never changes what is visible, that a payload is reclaimed only when every member has the delete, and that a replica restored from a snapshot converges with one that stayed connected. These are tests, not a proof.
+Membership, garbage collection and snapshots (seeded, 150 runs each, in `frontier.properties.test.ts`, `gc.properties.test.ts`, `fencing.properties.test.ts` and `snapshot.properties.test.ts`): 6 frontier-safety, 10 GC-safety, 7 fencing (the 6 of Gate A, plus one for the eviction prepare hold, added in `ec91c6a`) and 6 snapshot-rejoin properties. They check, for example, that GC never changes what is visible, that a payload is reclaimed only when every member has the delete, and that a replica restored from a snapshot converges with one that stayed connected. These are tests, not a proof.
 
 The test suite was also mutation-checked by hand: each guard in the RGA, version-vector rules, op log, buffer, validator and `CRDT` pipeline was removed in turn (about 75 distinct deliberate bugs for that code alone), and a test had to fail. Survivors found this way were fixed by adding tests, not by weakening the check.
 

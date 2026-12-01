@@ -184,7 +184,7 @@ class CRDT<T> {
 
 - **Unit tests** use inline seeding: `fc.seed(12345)` passed to property generators
 - **Deterministic network** uses seeded RNG for message ordering
-- **Each PBT property** should run ≥100 iterations (the property files use 150 or 200; one property in `crdt.properties.test.ts` runs 80); shrinking must produce minimal examples. Today: 47 property tests (`fc.assert`) in the six `kernel/tests/*.properties.test.ts` files and 13 more inside unit-test files; design.md specifies 18 properties, and STATUS.md (S4) records how they were collapsed
+- **Each PBT property** should run ≥100 iterations (the property files use 150 or 200; one property in `crdt.properties.test.ts` runs 80); shrinking must produce minimal examples. Today: 60 seeded fast-check assertions (`fc.assert`): 47 in the six `kernel/tests/*.properties.test.ts` files and 13 more inside four unit-test files (100, 200 or 500 runs; README.md, "Property tests", lists every file); design.md specifies 18 properties, and STATUS.md (S4) records how they were collapsed
 - **No flaky timeouts** — use deterministic clock or condition checks instead
 
 ## Code Quality Gates
