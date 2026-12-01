@@ -46,7 +46,7 @@ Other kernel scripts (run inside `kernel/`): `npm run typecheck`, `npm run build
 | `kernel/` | The pure TypeScript CRDT kernel (no DOM, network, storage, clocks or randomness in `kernel/src`) |
 | `apps/graveyard-whiteboard/` | Collaborative drawing app with the control page and the Graveyard panel (works; see its README) |
 | `apps/cursed-checklist/` | Collaborative to-do app with the control page and the Graveyard panel (works; see its README) |
-| `shared/` | The logic both apps use (alias `@bones/app-kit`, no React): transport, wire format, sync, rejoin, the panel's numbers, the coordinator adapter; 211 tests |
+| `shared/` | The logic both apps use (alias `@bones/app-kit`, no React): transport, wire format, sync, rejoin, the panel's numbers, the coordinator adapter; 211 tests. What a new app must supply: [Build a third app on Bones](shared/README.md#build-a-third-app-on-bones) |
 | `coordinator/` | The coordinator's pure decision core (membership, frontier, manual eviction); no standalone service |
 | `scripts/` | Guard scripts used by the hooks, CI and by hand: `check-purity.mjs`, `check-submission.mjs`, `check-claims.mjs` (with `check-claims.test.mjs`), `quality-gate.mjs`; and `assemble-site.mjs`, which lays out the Pages site |
 | `.kiro/specs/crdt-kernel/` | Requirements, design and task list the code is built from |
