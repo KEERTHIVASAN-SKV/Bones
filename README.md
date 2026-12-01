@@ -319,6 +319,7 @@ Full specification documents are in `.kiro/specs/crdt-kernel/`:
 - A replica restored from a snapshot starts a fresh operation log, so it can only answer a hello with operations after the snapshot point.
 - The reclaimed-bytes numbers are estimates: the JSON length of a payload, not measured memory.
 - The demo apps sync through `BroadcastChannel`: tabs of one browser on one origin. Other browsers and devices are not connected, and nothing is stored between page loads.
+- The multi-replica convergence tests use at most 3 replicas (the replica lists in `kernel/tests/support/history.ts`, `kernel/tests/crdt.properties.test.ts`, `kernel/tests/rga.properties.test.ts` and `coordinator/tests/chaos.integration.test.ts` have three names); 5 and 10 or more are not covered (task KER-067 is open).
 - Educational scope: not optimized for production performance.
 
 ## Prior art

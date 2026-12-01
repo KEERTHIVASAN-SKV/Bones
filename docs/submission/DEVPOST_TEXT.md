@@ -12,7 +12,7 @@ Two separate apps run on it: the Cursed Checklist and the Graveyard Whiteboard. 
 
 A seeded benchmark (`npm run bench:gc`: 2,000 operations, 40% deletes, 100-character payloads, 3 replicas, one stalled) shows the eviction freeing 63.0% of the held estimated payload bytes, with the tombstone count unchanged.
 
-Limits: the windows must be in one browser (BroadcastChannel, no server). There is no persistence. Estimated bytes are JSON lengths, not memory. It is not production-ready. Both apps were checked by hand on the live site in Edge on 2026-11-30; second browser: [AUTHOR: the result of the Chrome or Firefox check, or "not tested"].
+Limits: the windows must be in one browser (BroadcastChannel, no server). There is no persistence. Estimated bytes are JSON lengths, not memory. It is not production-ready. The multi-replica convergence tests use at most 3 replicas; 5 and 10 or more are not covered (task KER-067 is open). Both apps were checked by hand on the live site in Edge on 2026-11-30; second browser: [AUTHOR: the result of the Chrome or Firefox check, or "not tested"].
 
 Live: https://keerthivasan-skv.github.io/Bones/
 
@@ -36,4 +36,4 @@ Running the code found what the spec did not. `isValidReplicaId` accepted non-st
 
 ## Word counts
 
-Counted on 2026-12-01 by splitting each section's text on whitespace (headings excluded): project description 297 words (285 without the `[AUTHOR: ...]` markers, target 200 to 300); Kiro write-up 528 words (478 without the markers, target 400 to 600). Recount after replacing the markers with your own text.
+Counted on 2026-12-01 by splitting each section's text on whitespace (headings excluded), after the replica-count sentence was added: project description 318 words (306 without the `[AUTHOR: ...]` markers; that is over the target of 200 to 300, so shorten it when you rewrite it); Kiro write-up 528 words (478 without the markers, target 400 to 600). Recount after replacing the markers with your own text.
